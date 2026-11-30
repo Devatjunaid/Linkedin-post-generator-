@@ -1,9 +1,7 @@
 package com.malalapps.tipsplitcalculator.ui.screens
 
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,204 +15,152 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.BookmarkAdd
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Percent
-import androidx.compose.material.icons.rounded.PersonAdd
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.RestaurantMenu
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.malalapps.tipsplitcalculator.AppViewModel
 import com.malalapps.tipsplitcalculator.PersonShare
 import com.malalapps.tipsplitcalculator.data.Country
 import com.malalapps.tipsplitcalculator.ui.components.AnimatedMoney
-import com.malalapps.tipsplitcalculator.ui.components.GradientButton
-import com.malalapps.tipsplitcalculator.ui.components.OutlineButton
-import com.malalapps.tipsplitcalculator.ui.components.SectionCard
-import com.malalapps.tipsplitcalculator.ui.components.SelectChip
-import com.malalapps.tipsplitcalculator.ui.components.SmallField
-import com.malalapps.tipsplitcalculator.ui.components.bouncyClick
+import com.malalapps.tipsplitcalculator.ui.components.DashedRule
+import com.malalapps.tipsplitcalculator.ui.components.Label
+import com.malalapps.tipsplitcalculator.ui.components.LineField
+import com.malalapps.tipsplitcalculator.ui.components.LineItem
+import com.malalapps.tipsplitcalculator.ui.components.OptionBox
+import com.malalapps.tipsplitcalculator.ui.components.PrimaryButton
+import com.malalapps.tipsplitcalculator.ui.components.Receipt
+import com.malalapps.tipsplitcalculator.ui.components.ScreenHeader
+import com.malalapps.tipsplitcalculator.ui.components.SecondaryButton
 import com.malalapps.tipsplitcalculator.ui.components.formatPercent
 import com.malalapps.tipsplitcalculator.ui.components.rememberHaptic
-import com.malalapps.tipsplitcalculator.ui.theme.AmountStyle
-import com.malalapps.tipsplitcalculator.ui.theme.Brand
+import com.malalapps.tipsplitcalculator.ui.theme.P
+import com.malalapps.tipsplitcalculator.ui.theme.Type
 
 @Composable
 fun SplitScreen(vm: AppViewModel, contentPadding: PaddingValues, onMessage: (String) -> Unit) {
-    val cs = MaterialTheme.colorScheme
     val c = vm.country
     val haptic = rememberHaptic(vm.haptics)
     val shares = vm.splitShares
     val total = shares.sumOf { it.total }
     val tip = shares.sumOf { it.tip }
     val tax = shares.sumOf { it.tax }
+    val items = shares.sumOf { it.items }
 
     Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(contentPadding)
-            .padding(horizontal = 18.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(contentPadding).padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Column(Modifier.padding(top = 8.dp)) {
-            Text("Itemized Split", style = MaterialTheme.typography.headlineSmall, color = cs.onBackground)
-            Text("Everyone pays for what they ordered, plus a fair share of tip & tax.", color = cs.onSurfaceVariant, fontSize = 13.sp)
-        }
+        ScreenHeader("02 / Split", "Split by item", "Everyone pays for what they ordered. Tip and tax follow each order.")
 
-        // Summary card
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(30.dp))
-                .background(Brand.Sunset)
-        ) {
-            Canvas(Modifier.matchParentSize()) {
-                drawCircle(Color.White.copy(alpha = 0.12f), radius = size.height * 0.7f, center = Offset(size.width, 0f))
-                drawCircle(Color.White.copy(alpha = 0.08f), radius = size.height * 0.45f, center = Offset(0f, size.height))
+        Receipt {
+            Row(Modifier.fillMaxWidth()) {
+                Label("#", Modifier.width(28.dp), P.ink3)
+                Label("Name", Modifier.weight(1f), P.ink3)
+                Label("Ordered", Modifier.width(96.dp), P.ink3)
             }
-            Column(Modifier.padding(22.dp)) {
-                Text("GRAND TOTAL", color = Color.White.copy(alpha = 0.85f), fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.5.sp)
-                AnimatedMoney(total, c::format, AmountStyle, Color.White)
-                Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Pill("Tip ${c.format(tip)}")
-                    if (tax > 0) Pill("Tax ${c.format(tax)}")
-                    Pill("${shares.size} people")
-                }
-            }
-        }
-
-        SectionCard("Shared items", Icons.Rounded.RestaurantMenu, Brand.Ocean) {
-            Text("Starters, drinks or anything everyone shared — split equally.", color = cs.onSurfaceVariant, fontSize = 13.sp)
+            Spacer(Modifier.height(4.dp))
+            shares.forEachIndexed { i, s -> PersonLine(i, s, c, vm) }
             Spacer(Modifier.height(10.dp))
-            SmallField(vm.sharedText, vm::onSharedChange, "0", Modifier.fillMaxWidth(), numeric = true, prefix = c.symbol)
-        }
-
-        SectionCard(
-            "Tip & tax",
-            Icons.Rounded.Percent,
-            Brand.Sunset,
-            trailing = { Text(formatPercent(vm.splitTipPercent), color = cs.primary, fontWeight = FontWeight.Black, fontSize = 16.sp) },
-        ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                c.tipPresets.forEach { p ->
-                    SelectChip(formatPercent(p), vm.splitTipPercent == p, Modifier.weight(1f)) { haptic(); vm.onSplitTipChange(p) }
-                }
+            AddPersonRow { haptic(); vm.addPerson() }
+            Spacer(Modifier.height(14.dp))
+            DashedRule()
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("SHARED", style = Type.NumSmall, color = P.ink2, modifier = Modifier.weight(1f))
+                LineField(vm.sharedText, vm::onSharedChange, "0", Modifier.width(120.dp), numeric = true, prefix = c.symbol, align = TextAlign.End)
+            }
+            Text("Split equally — starters, drinks, bottles.", style = Type.Caption, color = P.ink3)
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("TAX", style = Type.NumSmall, color = P.ink2, modifier = Modifier.weight(1f))
+                LineField(vm.splitTaxText, vm::onSplitTaxChange, "0", Modifier.width(120.dp), numeric = true, suffix = "%", align = TextAlign.End)
             }
             Spacer(Modifier.height(12.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Tax / VAT", color = cs.onSurfaceVariant, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                SmallField(vm.splitTaxText, vm::onSplitTaxChange, "0", Modifier.width(120.dp), numeric = true, suffix = "%")
+            Text("TIP", style = Type.NumSmall, color = P.ink2)
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                c.tipPresets.forEach { p ->
+                    OptionBox(formatPercent(p), vm.splitTipPercent == p, Modifier.weight(1f), height = 40.dp) { haptic(); vm.onSplitTipChange(p) }
+                }
             }
-        }
-
-        Text("People", style = MaterialTheme.typography.titleMedium, color = cs.onBackground)
-        shares.forEachIndexed { i, s -> PersonCard(i, s, c, vm) }
-
-        // Add person (dashed)
-        val outline = cs.primary
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(58.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(cs.primary.copy(alpha = 0.06f))
-                .bouncyClick { haptic(); vm.addPerson() },
-            contentAlignment = Alignment.Center,
-        ) {
-            Canvas(Modifier.matchParentSize()) {
-                drawRoundRect(
-                    outline.copy(alpha = 0.6f),
-                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(20.dp.toPx()),
-                    style = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 10f))),
-                )
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.PersonAdd, null, tint = cs.primary)
-                Spacer(Modifier.width(8.dp))
-                Text("Add person", color = cs.primary, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(14.dp))
+            DashedRule()
+            Spacer(Modifier.height(10.dp))
+            LineItem("Items", c.format(items))
+            if (tax > 0) LineItem("Tax", c.format(tax))
+            LineItem("Tip ${formatPercent(vm.splitTipPercent)}", c.format(tip))
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text("TOTAL", style = Type.Num, color = P.ink, modifier = Modifier.weight(1f))
+                AnimatedMoney(total, c::format, Type.Amount, P.ink)
             }
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlineButton("Reset", Icons.Rounded.Refresh, Modifier.weight(1f)) { haptic(); vm.resetSplit() }
-            GradientButton("Save split", Icons.Rounded.BookmarkAdd, Modifier.weight(1.4f), brush = Brand.Sunset) {
-                haptic()
-                onMessage(if (vm.saveSplit()) "Split saved to history" else "Add some amounts first")
+            SecondaryButton("Reset", Modifier.weight(1f)) { haptic(); vm.resetSplit() }
+            PrimaryButton("Save split", Modifier.weight(1.5f)) {
+                haptic(); onMessage(if (vm.saveSplit()) "Split saved to log" else "Add some amounts first")
             }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(4.dp))
     }
 }
 
 @Composable
-private fun Pill(text: String) {
-    Text(
-        text,
-        color = Color.White,
-        fontSize = 12.sp,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.2f)).padding(horizontal = 10.dp, vertical = 5.dp),
-        maxLines = 1,
-    )
+private fun PersonLine(index: Int, share: PersonShare, c: Country, vm: AppViewModel) {
+    val p = share.person
+    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("%02d".format(index + 1), style = Type.NumSmall, color = P.ink3, modifier = Modifier.width(28.dp))
+            LineField(p.name, { vm.renamePerson(p.id, it) }, "Name", Modifier.weight(1f), style = Type.Body)
+            Spacer(Modifier.width(10.dp))
+            LineField(p.amountText, { vm.setPersonAmount(p.id, it) }, "0", Modifier.width(86.dp), numeric = true, prefix = c.symbol, align = TextAlign.End)
+        }
+        Row(Modifier.padding(start = 28.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("pays ", style = Type.Caption, color = P.ink3)
+            AnimatedMoney(share.total, c::format, Type.Num, if (share.total > 0) P.accent else P.ink3)
+            Spacer(Modifier.weight(1f))
+            if (vm.splitPeople.size > 1) {
+                Row(
+                    Modifier.clip(RoundedCornerShape(4.dp)).clickable { vm.removePerson(p.id) }.padding(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Rounded.Close, "Remove", tint = P.ink3, modifier = Modifier.size(14.dp))
+                    Text("REMOVE", style = Type.Label, color = P.ink3)
+                }
+            }
+        }
+    }
 }
 
 @Composable
-private fun PersonCard(index: Int, share: PersonShare, c: Country, vm: AppViewModel) {
-    val cs = MaterialTheme.colorScheme
-    val p = share.person
-    val colors = Brand.avatars[index % Brand.avatars.size]
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
-            .background(cs.surface)
-            .border(1.dp, cs.outlineVariant, RoundedCornerShape(22.dp))
-            .animateContentSize()
-            .padding(14.dp)
+private fun AddPersonRow(onClick: () -> Unit) {
+    val p = P
+    Box(
+        Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(6.dp)).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(42.dp).clip(CircleShape).background(Brush.linearGradient(colors)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(p.name.trim().firstOrNull()?.uppercase() ?: "?", color = Color.White, fontWeight = FontWeight.Black, fontSize = 18.sp)
-            }
-            Spacer(Modifier.width(10.dp))
-            SmallField(p.name, { vm.renamePerson(p.id, it) }, "Name", Modifier.weight(1f))
-            Spacer(Modifier.width(8.dp))
-            Box(
-                Modifier.size(36.dp).clip(CircleShape).background(cs.error.copy(alpha = 0.12f)).bouncyClick { vm.removePerson(p.id) },
-                contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Rounded.Close, "Remove", tint = cs.error, modifier = Modifier.size(18.dp)) }
+        Canvas(Modifier.matchParentSize()) {
+            drawRoundRect(p.ruleStrong, cornerRadius = CornerRadius(6.dp.toPx()),
+                style = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))))
         }
-        Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SmallField(p.amountText, { vm.setPersonAmount(p.id, it) }, "Their items", Modifier.weight(1f), numeric = true, prefix = c.symbol)
-            Spacer(Modifier.width(12.dp))
-            Column(horizontalAlignment = Alignment.End) {
-                Text("Pays", color = cs.onSurfaceVariant, fontSize = 11.sp)
-                AnimatedMoney(share.total, c::format, MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black), colors.first())
-            }
+            Icon(Icons.Rounded.Add, null, tint = p.ink, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(6.dp))
+            Text("ADD PERSON", style = Type.Button, color = p.ink)
         }
     }
 }

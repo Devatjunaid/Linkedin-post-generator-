@@ -21,7 +21,7 @@ class SettingsStore(context: Context) {
         set(v) = prefs.edit().putString("round", v.name).apply()
 
     var themeMode: ThemeMode
-        get() = runCatching { ThemeMode.valueOf(prefs.getString("theme", "DARK")!!) }.getOrDefault(ThemeMode.DARK)
+        get() = runCatching { ThemeMode.valueOf(prefs.getString("theme", "LIGHT")!!) }.getOrDefault(ThemeMode.LIGHT)
         set(v) = prefs.edit().putString("theme", v.name).apply()
 
     var haptics: Boolean

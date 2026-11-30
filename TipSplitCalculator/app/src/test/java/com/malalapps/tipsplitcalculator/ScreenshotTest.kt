@@ -31,7 +31,7 @@ import org.robolectric.annotation.GraphicsMode
 class ScreenshotTest {
     @get:Rule val rule = createComposeRule()
 
-    private val pad = PaddingValues(top = 32.dp, bottom = 24.dp)
+    private val pad = PaddingValues(top = 24.dp, bottom = 0.dp)
 
     private fun vm(): AppViewModel {
         val vm = AppViewModel(ApplicationProvider.getApplicationContext<Application>())
@@ -57,16 +57,17 @@ class ScreenshotTest {
         captureScreenRoboImage("build/screenshots/$name.png")
     }
 
-    @Test fun calculatorDark() {
-        val vm = vm()
-        rule.setContent { Themed(true) { CalculatorScreen(vm, pad, {}, {}, {}) } }
-        shot("1_calculator_dark")
-    }
-
     @Test fun calculatorLight() {
         val vm = vm()
         rule.setContent { Themed(false) { CalculatorScreen(vm, pad, {}, {}, {}) } }
-        shot("2_calculator_light")
+        shot("1_calculator")
+    }
+
+    @Test fun calculatorDark() {
+        val vm = vm()
+        vm.activate(Field.TAX); vm.keypad("8")
+        rule.setContent { Themed(true) { CalculatorScreen(vm, pad, {}, {}, {}) } }
+        shot("2_calculator_ink")
     }
 
     @Test fun split() {
@@ -74,7 +75,7 @@ class ScreenshotTest {
         vm.setPersonAmount(vm.splitPeople[0].id, "32.50")
         vm.setPersonAmount(vm.splitPeople[1].id, "24")
         vm.onSharedChange("18")
-        rule.setContent { Themed(true) { SplitScreen(vm, pad) {} } }
+        rule.setContent { Themed(false) { SplitScreen(vm, pad) {} } }
         shot("3_split")
     }
 
@@ -82,26 +83,26 @@ class ScreenshotTest {
         val vm = vm()
         vm.clearHistory()
         vm.saveQuick(); vm.saveSplit()
-        rule.setContent { Themed(true) { HistoryScreen(vm, pad) } }
+        rule.setContent { Themed(false) { HistoryScreen(vm, pad) } }
         shot("4_history")
     }
 
     @Test fun settings() {
         val vm = vm()
-        rule.setContent { Themed(true) { SettingsScreen(vm, pad, {}, {}) } }
+        rule.setContent { Themed(false) { SettingsScreen(vm, pad, {}, {}) } }
         shot("5_settings")
     }
 
     @Test fun exitDialog() {
         val vm = vm()
-        rule.setContent { Themed(true) { CalculatorScreen(vm, pad, {}, {}, {}); ExitDialog({}, {}, {}) } }
+        rule.setContent { Themed(false) { CalculatorScreen(vm, pad, {}, {}, {}); ExitDialog({}, {}, {}) } }
         shot("6_exit_dialog")
     }
 
     @Test fun splash() {
         rule.mainClock.autoAdvance = false
         rule.setContent { Themed(true) { SplashScreen {} } }
-        rule.mainClock.advanceTimeBy(1900)
+        rule.mainClock.advanceTimeBy(2600)
         captureScreenRoboImage("build/screenshots/0_splash.png")
     }
 }

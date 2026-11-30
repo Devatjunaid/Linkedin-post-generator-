@@ -16,6 +16,8 @@ import com.malalapps.tipsplitcalculator.data.ThemeMode
 import com.malalapps.tipsplitcalculator.data.TipCalculator
 import com.malalapps.tipsplitcalculator.data.TipResult
 
+enum class Field { BILL, TAX, TIP }
+
 data class SplitPerson(val id: Long, val name: String, val amountText: String)
 
 data class PersonShare(val person: SplitPerson, val items: Double, val tax: Double, val tip: Double) {
@@ -42,7 +44,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var taxText by mutableStateOf("")
         private set
-    var tipPercent by mutableStateOf(defaultTip)
+    var tipText by mutableStateOf(pctText(defaultTip))
+        private set
+    val tipPercent: Double get() = TipCalculator.parse(tipText)
+    var active by mutableStateOf(Field.BILL)
         private set
     var people by mutableStateOf(1)
         private set
@@ -100,7 +105,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (store.defaultTip < 0) {
             defaultTip = c.defaultTip
         }
-        tipPercent = defaultTip
+        tipText = pctText(defaultTip)
         splitTipPercent = defaultTip
         val d = c.decimals
         billText = TipCalculator.sanitize(billText, d)
@@ -132,14 +137,34 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // ---------- Actions: quick calculator ----------
     fun onBillChange(t: String) { billText = TipCalculator.sanitize(t, country.decimals) }
     fun onTaxChange(t: String) { taxText = TipCalculator.sanitize(t, 3, 2) }
-    fun onTipChange(v: Double) { tipPercent = v.coerceIn(0.0, 100.0) }
+    fun onTipChange(v: Double) { tipText = pctText(v.coerceIn(0.0, 100.0)) }
+    fun activate(f: Field) { active = f }
+
+    /** Handles a press on the in-app keypad for the active field. */
+    fun keypad(input: String?, backspace: Boolean = false, clear: Boolean = false) {
+        val current = when (active) { Field.BILL -> billText; Field.TAX -> taxText; Field.TIP -> tipText }
+        val next = when {
+            clear -> ""
+            backspace -> current.dropLast(1)
+            input != null -> current + input
+            else -> current
+        }
+        when (active) {
+            Field.BILL -> billText = TipCalculator.sanitize(next, country.decimals)
+            Field.TAX -> taxText = TipCalculator.sanitize(next, 3, 2)
+            Field.TIP -> {
+                val t = TipCalculator.sanitize(next, 1, 3)
+                tipText = if (TipCalculator.parse(t) > 100) "100" else t
+            }
+        }
+    }
     fun incPeople() { if (people < 99) people++ }
     fun decPeople() { if (people > 1) people-- }
     fun onRoundChange(m: RoundMode) { roundMode = m }
     fun onPreTaxChange(on: Boolean) { tipOnPreTax = on; store.tipOnPreTax = on }
 
     fun resetCalculator() {
-        billText = ""; taxText = ""; tipPercent = defaultTip; people = 1; roundMode = defaultRound
+        billText = ""; taxText = ""; tipText = pctText(defaultTip); people = 1; roundMode = defaultRound; active = Field.BILL
     }
 
     fun saveQuick(): Boolean {
@@ -201,6 +226,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         )
         return true
     }
+
+    private fun pctText(v: Double): String =
+        if (v % 1.0 == 0.0) v.toInt().toString() else "%.1f".format(java.util.Locale.US, v)
 
     // ---------- Actions: history ----------
     private fun addHistory(e: HistoryEntry) {
