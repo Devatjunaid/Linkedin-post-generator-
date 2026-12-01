@@ -57,4 +57,4 @@ Tags to pick in Play Console: Productivity, Document editor, PDF
 ## Graphics
 - App icon 512×512: icon_512.png
 - Feature graphic 1024×500: feature_graphic_1024x500.png
-- Phone screenshots 1080×1920 (upload in this order): screenshots/01…06
+- Phone screenshots 1080×1920 (upload in this order): screenshots/01…08
