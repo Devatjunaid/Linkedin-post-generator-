@@ -56,9 +56,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.devatjunaid.examclock.R
 import com.devatjunaid.examclock.ads.NativeAdCard
+import com.devatjunaid.examclock.ads.rememberNativeAd
 import com.devatjunaid.examclock.data.db.ExamEntity
 import com.devatjunaid.examclock.domain.SessionType
 import com.devatjunaid.examclock.ui.appViewModel
+import com.devatjunaid.examclock.data.db.SessionWithExam
+import com.devatjunaid.examclock.ui.components.PastPaperScorePrompt
+import com.devatjunaid.examclock.ui.components.asksForScore
 import com.devatjunaid.examclock.ui.components.AppCard
 import com.devatjunaid.examclock.ui.components.EmptyState
 import com.devatjunaid.examclock.ui.components.Format
@@ -73,6 +77,8 @@ import java.time.LocalTime
 fun PlannerScreen(onAutoPlan: () -> Unit, onStartFocus: (Long) -> Unit) {
     val vm = appViewModel { PlannerViewModel(it) }
     val state by vm.state.collectAsStateWithLifecycle()
+    val nativeAd = rememberNativeAd()
+    var scoreFor by remember { mutableStateOf<SessionWithExam?>(null) }
     val context = LocalContext.current
     var adding by remember { mutableStateOf(false) }
 
@@ -148,7 +154,10 @@ fun PlannerScreen(onAutoPlan: () -> Unit, onStartFocus: (Long) -> Unit) {
                             if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                             SessionRow(
                                 item = item,
-                                onToggle = { vm.setCompleted(item, it) },
+                                onToggle = { done ->
+                                vm.setCompleted(item, done)
+                                if (done && item.asksForScore()) scoreFor = item
+                            },
                                 onStart = if (state.selected == LocalDate.now()) ({ onStartFocus(item.session.id) }) else null,
                                 onDelete = { vm.delete(item) },
                             )
@@ -156,10 +165,18 @@ fun PlannerScreen(onAutoPlan: () -> Unit, onStartFocus: (Long) -> Unit) {
                     }
                 }
             }
-            item { NativeAdCard() }
+            item { NativeAdCard(nativeAd) }
         }
     }
 
+    PastPaperScorePrompt(
+        item = scoreFor,
+        onDismiss = { scoreFor = null },
+        onSave = { examId, input ->
+            vm.addScore(examId, input)
+            scoreFor = null
+        },
+    )
     if (adding) {
         AddSessionDialog(
             date = state.selected,

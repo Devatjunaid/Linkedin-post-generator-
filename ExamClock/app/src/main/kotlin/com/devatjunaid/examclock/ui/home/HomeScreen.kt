@@ -31,6 +31,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -44,9 +47,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.devatjunaid.examclock.R
 import com.devatjunaid.examclock.ads.NativeAdCard
+import com.devatjunaid.examclock.ads.rememberNativeAd
 import com.devatjunaid.examclock.data.db.ExamEntity
 import com.devatjunaid.examclock.domain.Countdown
 import com.devatjunaid.examclock.ui.appViewModel
+import com.devatjunaid.examclock.data.db.SessionWithExam
+import com.devatjunaid.examclock.ui.components.PastPaperScorePrompt
+import com.devatjunaid.examclock.ui.components.asksForScore
 import com.devatjunaid.examclock.ui.components.AppCard
 import com.devatjunaid.examclock.ui.components.EmptyState
 import com.devatjunaid.examclock.ui.components.Format
@@ -75,6 +82,8 @@ fun HomeScreen(
 ) {
     val vm = appViewModel { HomeViewModel(it) }
     val state by vm.state.collectAsStateWithLifecycle()
+    val nativeAd = rememberNativeAd()
+    var scoreFor by remember { mutableStateOf<SessionWithExam?>(null) }
 
     LazyColumn(
         Modifier
@@ -102,7 +111,7 @@ fun HomeScreen(
                     Text(stringResource(R.string.action_browse_catalog))
                 }
             }
-            item { NativeAdCard() }
+            item { NativeAdCard(nativeAd) }
             return@LazyColumn
         }
 
@@ -123,7 +132,7 @@ fun HomeScreen(
 
         item { GoalCard(state) }
 
-        item { NativeAdCard() }
+        item { NativeAdCard(nativeAd) }
 
         item {
             SectionHeader(
@@ -149,7 +158,10 @@ fun HomeScreen(
                         if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         SessionRow(
                             item = item,
-                            onToggle = { vm.setCompleted(item, it) },
+                            onToggle = { done ->
+                                vm.setCompleted(item, done)
+                                if (done && item.asksForScore()) scoreFor = item
+                            },
                             onStart = { onStartFocus(item.session.id) },
                         )
                     }
@@ -157,6 +169,15 @@ fun HomeScreen(
             }
         }
     }
+
+    PastPaperScorePrompt(
+        item = scoreFor,
+        onDismiss = { scoreFor = null },
+        onSave = { examId, input ->
+            vm.addScore(examId, input)
+            scoreFor = null
+        },
+    )
 }
 
 @Composable

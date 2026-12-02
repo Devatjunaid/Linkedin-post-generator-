@@ -10,6 +10,7 @@ import androidx.work.WorkerParameters
 import com.devatjunaid.examclock.ExamClockApp
 import com.devatjunaid.examclock.R
 import com.devatjunaid.examclock.domain.Countdown
+import com.devatjunaid.examclock.widget.ExamCountdownWidget
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -31,6 +32,8 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         if (!prefs.onboardingDone || !prefs.remindersEnabled) return Result.success()
 
         val repo = app.container.repository
+        // Daily: also roll the widget's day count over.
+        ExamCountdownWidget.refresh(applicationContext)
         val zone = ZoneId.systemDefault()
         val today = LocalDate.now(zone)
         val upcoming = repo.upcomingExams()
@@ -38,7 +41,9 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val nextDate = Instant.ofEpochMilli(next.examAt!!).atZone(zone).toLocalDate()
         val days = Countdown.calendarDays(today, nextDate)
 
-        val open = repo.openSessionsOn(today)
+        val nowMillis = System.currentTimeMillis()
+        // Only sessions still ahead today; one that already started is not "first" any more.
+        val open = repo.openSessionsOn(today).filter { it.startAt > nowMillis }
         val ctx = applicationContext
         val examPart = if (days <= 0L) {
             ctx.getString(R.string.notif_exam_today, next.title)
@@ -56,8 +61,11 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val sent = app.container.preferences.milestonesSent()
         for (exam in upcoming) {
             val d = Countdown.calendarDays(today, Instant.ofEpochMilli(exam.examAt!!).atZone(zone).toLocalDate())
-            if (d !in MILESTONES) continue
-            val key = "${exam.id}:$d"
+            if (d < 1) continue
+            // The closest milestone already reached (e.g. 7 when 5 days are left). Android may delay or
+            // skip a daily run, so an exact-day match would miss alerts.
+            val due = MILESTONES.filter { d <= it }.minOrNull() ?: continue
+            val key = "${exam.id}:$due"
             if (key in sent) continue
             Notifications.show(
                 ctx,
@@ -66,7 +74,8 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 ctx.resources.getQuantityString(R.plurals.notif_milestone_title, d.toInt(), exam.title, d.toInt()),
                 ctx.getString(R.string.notif_milestone_text),
             )
-            app.container.preferences.addMilestone(key)
+            // Mark this and every earlier (larger) milestone as done so none of them fires late.
+            MILESTONES.filter { it >= due }.forEach { app.container.preferences.addMilestone("${exam.id}:$it") }
         }
         return Result.success()
     }

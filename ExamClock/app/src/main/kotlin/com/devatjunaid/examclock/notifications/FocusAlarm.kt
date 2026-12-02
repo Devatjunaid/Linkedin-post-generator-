@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import com.devatjunaid.examclock.AppVisibility
 import com.devatjunaid.examclock.R
 
 /**
@@ -33,6 +34,8 @@ object FocusAlarm {
 
 class FocusAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        // While the app is on screen the timer shows its own "block complete" message.
+        if (AppVisibility.isForeground) return
         val isBreak = intent.getBooleanExtra(EXTRA_BREAK, false)
         val title = context.getString(if (isBreak) R.string.notif_break_over_title else R.string.notif_focus_done_title)
         val text = context.getString(if (isBreak) R.string.notif_break_over_text else R.string.notif_focus_done_text)

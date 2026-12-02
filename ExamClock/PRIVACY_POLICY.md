@@ -7,7 +7,7 @@ what the advertising partner receives, and the choices you have. The same text i
 app under **Settings › Privacy policy**.
 
 ## Data stored on your device
-Your exams, topics, study plan, focus history, name (optional) and settings are stored only in the app's
+Your exams, topics, study plan, practice test scores, focus history, name (optional) and settings are stored only in the app's
 private storage on your device. We do not run servers and we never receive this data. It may be included
 in your own Android device backup if backup is turned on.
 

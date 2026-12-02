@@ -6,9 +6,13 @@ import com.devatjunaid.examclock.AppContainer
 import com.devatjunaid.examclock.data.catalog.ExamCatalog
 import com.devatjunaid.examclock.data.catalog.ExamTemplate
 import com.devatjunaid.examclock.data.db.ExamEntity
+import com.devatjunaid.examclock.data.db.PracticeScoreEntity
 import com.devatjunaid.examclock.data.db.TopicEntity
 import com.devatjunaid.examclock.data.repo.StudyRepository
+import com.devatjunaid.examclock.domain.ScorePoint
+import com.devatjunaid.examclock.domain.ScoreStats
 import com.devatjunaid.examclock.domain.TopicStatus
+import com.devatjunaid.examclock.ui.components.ScoreInput
 import com.devatjunaid.examclock.ui.components.Format
 import com.devatjunaid.examclock.ui.home.ExamSummary
 import com.devatjunaid.examclock.ui.home.summarize
@@ -49,14 +53,26 @@ data class ExamDetailState(
     val loading: Boolean = true,
     val exam: ExamEntity? = null,
     val topics: List<TopicEntity> = emptyList(),
+    val scores: List<PracticeScoreEntity> = emptyList(),
 ) {
     val statuses: List<TopicStatus> get() = topics.map { TopicStatus.fromCode(it.status) }
+    val scorePoints: List<ScorePoint> get() = scores.map { ScorePoint(ScoreStats.percent(it.score, it.maxScore), it.takenAt) }
 }
 
 class ExamDetailViewModel(private val repo: StudyRepository, private val examId: Long) : ViewModel() {
-    val state: StateFlow<ExamDetailState> = combine(repo.observeExam(examId), repo.observeTopics(examId)) { exam, topics ->
-        ExamDetailState(loading = false, exam = exam, topics = topics)
+    val state: StateFlow<ExamDetailState> = combine(
+        repo.observeExam(examId),
+        repo.observeTopics(examId),
+        repo.observeScores(examId),
+    ) { exam, topics, scores ->
+        ExamDetailState(loading = false, exam = exam, topics = topics, scores = scores)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ExamDetailState())
+
+    fun addScore(input: ScoreInput) = viewModelScope.launch {
+        repo.addScore(examId, input.title, input.score, input.maxScore, input.takenAt)
+    }
+
+    fun deleteScore(score: PracticeScoreEntity) = viewModelScope.launch { repo.deleteScore(score) }
 
     fun addTopics(text: String) = viewModelScope.launch { repo.addTopics(examId, text) }
 

@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.devatjunaid.examclock.R
 import com.devatjunaid.examclock.ads.NativeAdCard
+import com.devatjunaid.examclock.ads.rememberNativeAd
 import com.devatjunaid.examclock.domain.Countdown
 import com.devatjunaid.examclock.ui.appViewModel
 import com.devatjunaid.examclock.ui.components.EmptyState
@@ -48,6 +49,7 @@ import java.time.LocalDate
 fun ExamsScreen(onOpenExam: (Long) -> Unit, onAddExam: () -> Unit, onBrowseCatalog: () -> Unit) {
     val vm = appViewModel { ExamListViewModel(it) }
     val state by vm.state.collectAsStateWithLifecycle()
+    val nativeAd = rememberNativeAd(enabled = state.upcoming.size >= 2)
 
     ScreenScaffold(
         title = stringResource(R.string.tab_exams),
@@ -82,7 +84,7 @@ fun ExamsScreen(onOpenExam: (Long) -> Unit, onAddExam: () -> Unit, onBrowseCatal
                 }
             }
             section(R.string.exams_upcoming, state.upcoming, onOpenExam)
-            if (state.upcoming.size >= 2) item { NativeAdCard() }
+            if (state.upcoming.size >= 2) item { NativeAdCard(nativeAd) }
             section(R.string.exams_undated, state.undated, onOpenExam)
             section(R.string.exams_past, state.past, onOpenExam)
         }

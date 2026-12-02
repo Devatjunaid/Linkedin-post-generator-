@@ -21,6 +21,7 @@ country's local weekend used by the planner.
 | Compose BOM | 2026.09.00 (Compose 1.12, Material 3 1.4) |
 | AndroidX | core 1.19.1, splashscreen 1.2.0, activity 1.13.0, fragment 1.9.1, lifecycle 2.11.0, navigation 2.10.2, room 2.8.5, datastore 1.3.0, work 2.12.0 |
 | Google | play-services-ads 25.5.0, user-messaging-platform 4.0.0 |
+| Glance (widget) | 1.2.0 |
 | Images | Coil 3.6.3 (used for native-ad icons; no manual bitmap decoding anywhere) |
 
 All versions live in `gradle/libs.versions.toml`. Open the `ExamClock/` folder in Android Studio,
@@ -47,6 +48,11 @@ let it sync, then run the `app` configuration. Unit tests: `./gradlew :app:testD
 - **Focus timer** — Pomodoro with short/long breaks; the end time is persisted so it survives the app
   being closed, completion is logged exactly once, an inexact alarm notifies in the background
   (no exact-alarm permission, no foreground service).
+- **Practice test tracker** — log mock tests and past papers (score, out of, date) per exam and
+  see latest, best and average %, the trend versus recent results and a score chart. Ticking off a
+  past-paper session offers to log its score straight away; Progress lists results for every exam.
+- **Home-screen widget** — days left to the next exam with its date and syllabus readiness, plus
+  the next two exams. Refreshes when exams/topics change, after the daily reminder, and hourly.
 - **Progress** — minutes per day vs goal, streak and best streak, readiness per exam, pace warnings,
   time per exam.
 - **Reminders** — one daily reminder (WorkManager) and one-time alerts 30/14/7/3/1 days before each
@@ -70,13 +76,19 @@ builds use the real ones:
 - **Consent first**: Google UMP runs on every launch; ads are requested only when `canRequestAds()`
   is true. A *Settings › Ad privacy choices* entry appears where the law requires it.
 - **Banner** (anchored adaptive, above the bottom navigation on Home/Exams/Planner/Progress):
-  if the first 2 load calls fail, every further call waits **15 s**; after a successful load the
-  SDK's refresh takes over. It takes no space until an ad is showing.
+  if the first 2 load calls fail, the next waits **15 s**, then the wait doubles (30 s, 60 s,
+  120 s) and it stops after 6 failures; after a successful load the SDK's refresh takes over.
+  Never requested while the app is in the background. It takes no space until an ad is showing.
 - **Interstitial**: shown only after major actions — saving a new exam, adding exams from the
   catalog, generating a plan (on "View plan"), finishing a focus session. Capped at **1 per 30 s**
   (from when the last one closed). Never at app start, never on exit, never mid-task.
 - **Native**: placed in free space between sections (Home, Exams list, Exam detail, Planner,
   Progress), labelled **Ad**, with AdChoices and MediaView; nothing is drawn until an ad loads.
+  Ads come from a shared pool (`ads/NativeAdPool.kt`): a screen borrows one while it is open and
+  hands it back when it closes, so scrolling and switching screens reuse ads instead of sending new
+  requests. Ads older than 55 minutes are discarded; failed loads back off and stop.
+- **Match rate**: every format avoids "empty" requests — no unlimited retry loops, no requests in
+  the background, no request for a slot that is not shown, and no reload when a card scrolls away.
 - Ad content is limited to **Teen (T)** rating. No ads on the splash, guide, setup, focus timer or
   exit dialog.
 
@@ -107,9 +119,10 @@ app/src/main/kotlin/com/devatjunaid/examclock/
   data/db/        Room entities & DAOs
   data/prefs/     DataStore settings + persisted focus timer
   data/repo/      StudyRepository (single data entry point)
-  domain/         PlanGenerator, readiness, streaks, countdown, ad policies (pure Kotlin, tested)
+  domain/         PlanGenerator, readiness, streaks, countdown, scores, ad policies (pure Kotlin, tested)
   notifications/  channels, daily reminder worker, focus alarm
   ui/             Compose screens, navigation, theme
+  widget/         Glance home-screen countdown widget
 app/src/test/     JVM unit tests for the domain layer
 store-assets/     Play Store icon, feature graphic, screenshots
 ```

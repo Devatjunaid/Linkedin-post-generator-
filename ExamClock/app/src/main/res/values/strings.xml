@@ -90,7 +90,7 @@
     <string name="guide_3_title">Focus in timed blocks</string>
     <string name="guide_3_body">Start a focus block from any planned session. Breaks are timed for you and every minute counts towards your daily goal.</string>
     <string name="guide_4_title">Know if you are on track</string>
-    <string name="guide_4_body">See study time per day, your streak, readiness for each exam and an early warning when a subject falls behind.</string>
+    <string name="guide_4_body">See study time per day, your streak, readiness and practice test scores for each exam, and an early warning when a subject falls behind.</string>
     <string name="guide_position">Page %1$d of %2$d</string>
 
     <!-- Setup -->
@@ -318,6 +318,42 @@
     <string name="settings_reset_confirm">This permanently deletes every exam, topic, planned session and study log on this device and restarts setup.</string>
     <string name="share_text">I plan my exam revision with Exam Clock: %1$s</string>
 
+    <!-- Practice tests -->
+    <string name="score_section_title">Practice tests</string>
+    <string name="score_add">Add result</string>
+    <string name="score_empty">Log mock tests and past papers to see your scores improve over time.</string>
+    <string name="score_dialog_title">Log a practice test</string>
+    <string name="score_field_title">Test name</string>
+    <string name="score_field_score">Your score</string>
+    <string name="score_field_max">Out of</string>
+    <string name="score_taken_on">Taken on %1$s</string>
+    <string name="score_default_title">Practice test %1$d</string>
+    <string name="score_default_past_paper">Past paper</string>
+    <string name="score_error_number">Enter your score as a number</string>
+    <string name="score_error_max">\"Out of\" must be more than 0</string>
+    <string name="score_error_above_max">Your score can\'t be higher than the maximum</string>
+    <string name="score_summary">Latest %1$s · Best %2$s · Average %3$s</string>
+    <string name="score_trend_up">Up %1$s points on your recent results</string>
+    <string name="score_trend_down">Down %1$s points on your recent results</string>
+    <string name="score_trend_flat">About the same as your recent results</string>
+    <string name="cd_score_chart">Practice test scores, oldest to newest: %1$s</string>
+    <plurals name="score_more">
+        <item quantity="one">and %d older result</item>
+        <item quantity="other">and %d older results</item>
+    </plurals>
+    <plurals name="score_count">
+        <item quantity="one">%d test</item>
+        <item quantity="other">%d tests</item>
+    </plurals>
+
+    <!-- Home-screen widget -->
+    <string name="widget_name">Exam countdown</string>
+    <string name="widget_description">Days left to your next exams, on your home screen</string>
+    <string name="widget_no_exams">No upcoming exams</string>
+    <string name="widget_tap_to_add">Tap to add your exam dates</string>
+    <string name="widget_today">Today</string>
+    <string name="widget_ready">%1$d%% syllabus ready</string>
+
     <!-- Native ad label (AdMob policy: ads must be clearly marked) -->
     <string name="ad_attribution">Ad</string>
 
@@ -354,7 +390,7 @@
     <!-- Privacy policy (keep in sync with PRIVACY_POLICY.md) -->
     <string name="privacy_intro">Exam Clock is built to keep your study data on your phone. This policy explains what the app stores, what the advertising partner receives, and the choices you have.</string>
     <string name="privacy_s1_title">Data stored on your device</string>
-    <string name="privacy_s1_body">Your exams, topics, study plan, focus history, name (optional) and settings are stored only in the app\'s private storage on your device. We do not run servers and we never receive this data. It may be included in your own Android device backup if backup is turned on.</string>
+    <string name="privacy_s1_body">Your exams, topics, study plan, practice test scores, focus history, name (optional) and settings are stored only in the app\'s private storage on your device. We do not run servers and we never receive this data. It may be included in your own Android device backup if backup is turned on.</string>
     <string name="privacy_s2_title">Advertising</string>
     <string name="privacy_s2_body">The free version shows ads from Google AdMob. To show and measure ads, Google may collect device identifiers such as the advertising ID, IP address, approximate location derived from it, and ad interaction data. In the EEA, UK and Switzerland you are asked for consent first and can change it at any time from Settings › Ad privacy choices. Google\'s policy: https://policies.google.com/privacy</string>
     <string name="privacy_s3_title">Permissions</string>

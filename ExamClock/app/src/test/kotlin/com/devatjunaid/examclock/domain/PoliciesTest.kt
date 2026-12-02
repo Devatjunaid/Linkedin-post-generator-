@@ -2,6 +2,7 @@ package com.devatjunaid.examclock.domain
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
@@ -9,13 +10,17 @@ import java.time.LocalDate
 class PoliciesTest {
 
     @Test
-    fun bannerRetry_twoImmediateCallsThenFifteenSeconds() {
+    fun bannerRetry_twoImmediateCallsThenFifteenSecondsThenBackoffThenStop() {
         val policy = AdRetryPolicy()
         // Call 1 fails -> call 2 goes out immediately.
         assertEquals(0L, policy.onFailure())
-        // Call 2 fails -> wait 15 s, and keep waiting 15 s between further calls.
+        // Call 2 fails -> wait 15 s, then back off (30 s, 60 s, ...) instead of hammering AdMob.
         assertEquals(15_000L, policy.onFailure())
-        assertEquals(15_000L, policy.onFailure())
+        assertEquals(30_000L, policy.onFailure())
+        assertEquals(60_000L, policy.onFailure())
+        assertEquals(120_000L, policy.onFailure())
+        // Sixth failure in a row: give up until the next success.
+        assertNull(policy.onFailure())
         policy.onSuccess()
         assertEquals(0L, policy.onFailure())
     }

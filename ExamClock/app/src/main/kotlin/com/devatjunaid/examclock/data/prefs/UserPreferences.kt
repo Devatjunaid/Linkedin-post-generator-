@@ -16,6 +16,12 @@ import java.time.DayOfWeek
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user_prefs")
 
+/**
+ * The running focus timer lives in its own file, which the backup rules leave out: restoring a
+ * timer that ended long ago on a new device would otherwise log a focus block that never happened.
+ */
+private val Context.timerStore: DataStore<Preferences> by preferencesDataStore(name = "focus_timer")
+
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 data class UserPreferences(
@@ -135,7 +141,7 @@ class PreferencesRepository(private val context: Context) {
         )
     }
 
-    val timer: Flow<FocusTimerState> = context.dataStore.data.map { p ->
+    val timer: Flow<FocusTimerState> = context.timerStore.data.map { p ->
         FocusTimerState(
             phase = p[Keys.timerPhase] ?: FocusTimerState.PHASE_IDLE,
             endAt = p[Keys.timerEndAt] ?: 0L,
@@ -188,7 +194,7 @@ class PreferencesRepository(private val context: Context) {
         it[Keys.lastPlanAt] = System.currentTimeMillis()
     }
 
-    suspend fun setTimer(state: FocusTimerState) = context.dataStore.edit {
+    suspend fun setTimer(state: FocusTimerState) = context.timerStore.edit {
         it[Keys.timerPhase] = state.phase
         it[Keys.timerEndAt] = state.endAt
         it[Keys.timerPaused] = state.pausedRemaining
@@ -205,7 +211,7 @@ class PreferencesRepository(private val context: Context) {
      */
     suspend fun claimFinishedBlock(expectedEndAt: Long, next: FocusTimerState): Boolean {
         var claimed = false
-        context.dataStore.edit {
+        context.timerStore.edit {
             if ((it[Keys.timerEndAt] ?: 0L) == expectedEndAt && expectedEndAt > 0L) {
                 claimed = true
                 it[Keys.timerPhase] = next.phase
@@ -230,7 +236,10 @@ class PreferencesRepository(private val context: Context) {
         it[Keys.milestonesSent] = (current.takeLast(200) + key).joinToString(",")
     }
 
-    suspend fun clearAll() = context.dataStore.edit { it.clear() }
+    suspend fun clearAll() {
+        context.dataStore.edit { it.clear() }
+        context.timerStore.edit { it.clear() }
+    }
 
     private fun encodeDays(days: Set<DayOfWeek>) = days.joinToString(",") { it.value.toString() }
 

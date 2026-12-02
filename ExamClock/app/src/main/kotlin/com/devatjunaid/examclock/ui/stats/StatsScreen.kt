@@ -45,11 +45,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.devatjunaid.examclock.R
 import com.devatjunaid.examclock.ads.NativeAdCard
+import com.devatjunaid.examclock.ads.rememberNativeAd
 import com.devatjunaid.examclock.ui.appViewModel
 import com.devatjunaid.examclock.ui.components.AppCard
 import com.devatjunaid.examclock.ui.components.Format
 import com.devatjunaid.examclock.ui.components.RoundedProgress
 import com.devatjunaid.examclock.ui.components.ScreenScaffold
+import com.devatjunaid.examclock.ui.components.ScoreSummaryRow
 import com.devatjunaid.examclock.ui.theme.subjectColor
 import java.time.LocalDate
 import java.util.Locale
@@ -58,6 +60,7 @@ import java.util.Locale
 fun StatsScreen() {
     val vm = appViewModel { StatsViewModel(it) }
     val state by vm.state.collectAsStateWithLifecycle()
+    val nativeAd = rememberNativeAd()
     val context = LocalContext.current
 
     ScreenScaffold(title = stringResource(R.string.tab_progress), insetBottom = false) { padding ->
@@ -85,7 +88,7 @@ fun StatsScreen() {
                     StatTile(stringResource(R.string.stat_sessions), state.sessionsDone.toString(), Modifier.weight(1f))
                 }
             }
-            item { NativeAdCard() }
+            item { NativeAdCard(nativeAd) }
             if (state.readiness.isNotEmpty()) {
                 item {
                     AppCard {
@@ -122,6 +125,22 @@ fun StatsScreen() {
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer,
                             )
+                        }
+                    }
+                }
+            }
+            if (state.practice.isNotEmpty()) {
+                item {
+                    AppCard {
+                        Text(stringResource(R.string.score_section_title), style = MaterialTheme.typography.titleLarge)
+                        state.practice.forEach { (title, summary) ->
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Row {
+                                    Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(pluralStringResource(R.plurals.score_count, summary.count, summary.count), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                ScoreSummaryRow(summary)
+                            }
                         }
                     }
                 }

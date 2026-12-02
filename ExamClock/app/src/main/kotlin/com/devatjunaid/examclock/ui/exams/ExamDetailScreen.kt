@@ -55,14 +55,21 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.devatjunaid.examclock.R
 import com.devatjunaid.examclock.ads.NativeAdCard
+import com.devatjunaid.examclock.ads.rememberNativeAd
 import com.devatjunaid.examclock.data.db.ExamEntity
+import com.devatjunaid.examclock.data.db.PracticeScoreEntity
 import com.devatjunaid.examclock.data.db.TopicEntity
 import com.devatjunaid.examclock.domain.Countdown
 import com.devatjunaid.examclock.domain.Readiness
+import com.devatjunaid.examclock.domain.ScoreStats
 import com.devatjunaid.examclock.domain.TopicStatus
 import com.devatjunaid.examclock.ui.appViewModel
 import com.devatjunaid.examclock.ui.components.AppCard
 import com.devatjunaid.examclock.ui.components.Format
+import com.devatjunaid.examclock.ui.components.LogScoreDialog
+import com.devatjunaid.examclock.ui.components.ScoreSparkline
+import com.devatjunaid.examclock.ui.components.ScoreSummaryRow
+import com.devatjunaid.examclock.ui.components.formatPercent
 import com.devatjunaid.examclock.ui.components.RoundedProgress
 import com.devatjunaid.examclock.ui.components.ScreenScaffold
 import com.devatjunaid.examclock.ui.components.StatusChip
@@ -80,7 +87,9 @@ fun ExamDetailScreen(
 ) {
     val vm = appViewModel(key = "exam-$examId") { ExamDetailViewModel(it.repository, examId) }
     val state by vm.state.collectAsStateWithLifecycle()
+    val nativeAd = rememberNativeAd()
     var showAdd by remember { mutableStateOf(false) }
+    var logScore by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
 
@@ -154,6 +163,13 @@ fun ExamDetailScreen(
                     )
                 }
             }
+            item {
+                PracticeSection(
+                    state = state,
+                    onAdd = { logScore = true },
+                    onDelete = vm::deleteScore,
+                )
+            }
             if (exam.notes.isNotBlank()) {
                 item {
                     AppCard {
@@ -162,10 +178,22 @@ fun ExamDetailScreen(
                     }
                 }
             }
-            item { NativeAdCard() }
+            item { NativeAdCard(nativeAd) }
         }
     }
 
+    if (logScore && exam != null) {
+        val defaultTitle = stringResource(R.string.score_default_title, state.scores.size + 1)
+        LogScoreDialog(
+            examTitle = exam.title,
+            defaultTitle = defaultTitle,
+            onDismiss = { logScore = false },
+            onSave = {
+                vm.addScore(it)
+                logScore = false
+            },
+        )
+    }
     if (showAdd) {
         AddTopicsDialog(onDismiss = { showAdd = false }, onAdd = {
             vm.addTopics(it)
@@ -376,3 +404,58 @@ private fun AddTopicsDialog(onDismiss: () -> Unit, onAdd: (String) -> Unit) {
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
+
+@Composable
+private fun PracticeSection(state: ExamDetailState, onAdd: () -> Unit, onDelete: (PracticeScoreEntity) -> Unit) {
+    AppCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.score_section_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            TextButton(onClick = onAdd) {
+                Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(stringResource(R.string.score_add), modifier = Modifier.padding(start = 4.dp))
+            }
+        }
+        val summary = ScoreStats.summarize(state.scorePoints)
+        if (summary == null) {
+            Text(stringResource(R.string.score_empty), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            return@AppCard
+        }
+        ScoreSummaryRow(summary)
+        ScoreSparkline(state.scorePoints)
+        state.scores.take(5).forEach { score ->
+            var menu by remember(score.id) { mutableStateOf(false) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(score.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        "${Format.date(score.takenAt)} · ${formatNumber(score.score)}/${formatNumber(score.maxScore)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Text(formatPercent(ScoreStats.percent(score.score, score.maxScore)), style = MaterialTheme.typography.titleMedium)
+                Box {
+                    IconButton(onClick = { menu = true }) {
+                        Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.cd_topic_options, score.title))
+                    }
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        DropdownMenuItem(text = { Text(stringResource(R.string.action_delete)) }, onClick = {
+                            menu = false
+                            onDelete(score)
+                        })
+                    }
+                }
+            }
+        }
+        if (state.scores.size > 5) {
+            Text(
+                pluralStringResource(R.plurals.score_more, state.scores.size - 5, state.scores.size - 5),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+private fun formatNumber(value: Double): String =
+    if (value % 1.0 == 0.0) value.toLong().toString() else String.format(java.util.Locale.getDefault(), "%.1f", value)

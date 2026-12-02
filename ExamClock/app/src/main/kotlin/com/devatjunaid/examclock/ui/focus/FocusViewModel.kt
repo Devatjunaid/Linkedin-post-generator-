@@ -29,6 +29,8 @@ data class FocusUiState(
     val now: Long = System.currentTimeMillis(),
     val options: List<FocusOption> = emptyList(),
     val selectedSessionId: Long = 0L,
+    /** Exam of the selected session (0 for free study). */
+    val selectedExamId: Long = 0L,
     val linkedLabel: String? = null,
     val linkedExamTitle: String? = null,
 ) {
@@ -86,8 +88,11 @@ class FocusViewModel(
             val exams = repo.observeExams().first().associateBy { it.id }
             val options = today.map { it.toOption(exams[it.examId]?.title) }
             val timer = prefsRepo.timer.first()
+            // A block in progress keeps its session; otherwise the session the user just tapped wins
+            // (the timer may still remember the session of a block that already ended).
+            val blockActive = timer.isRunning || timer.isPaused
             val linkedId = when {
-                timer.sessionId != 0L -> timer.sessionId
+                blockActive -> timer.sessionId
                 initialSessionId != null && initialSessionId != 0L -> initialSessionId
                 else -> 0L
             }
@@ -95,7 +100,8 @@ class FocusViewModel(
             extras.value = FocusUiState(
                 options = options,
                 selectedSessionId = linked?.id ?: 0L,
-                linkedLabel = linked?.title,
+                selectedExamId = linked?.examId ?: (if (blockActive) timer.examId else 0L),
+                linkedLabel = linked?.let { it.toOption(it.examId?.let { e -> exams[e]?.title }).label },
                 linkedExamTitle = linked?.examId?.let { exams[it]?.title },
             )
         }
@@ -116,20 +122,25 @@ class FocusViewModel(
         val current = extras.value
         extras.value = current.copy(
             selectedSessionId = option?.sessionId ?: 0L,
+            selectedExamId = option?.examId ?: 0L,
             linkedLabel = option?.label,
             linkedExamTitle = null,
         )
     }
 
     fun start() = viewModelScope.launch {
-        val s = state.value
+        // Read the stored timer, not the UI state: right after a block finishes the UI may lag a frame.
+        val timer = prefsRepo.timer.first()
+        if (timer.isRunning || timer.isPaused) return@launch
+        val ui = FocusUiState(timer = timer, prefs = prefsRepo.current())
+        val isBreak = ui.isBreak
         val nowMs = System.currentTimeMillis()
-        val minutes = if (s.isBreak) s.breakMinutes else s.prefs.focusMinutes
-        val option = s.options.firstOrNull { it.sessionId == s.selectedSessionId }
-        val sessionId = if (s.isBreak) s.timer.sessionId else s.selectedSessionId
-        val examId = if (s.isBreak) s.timer.examId else (option?.examId ?: s.timer.examId)
-        val next = s.timer.copy(
-            phase = if (s.isBreak) FocusTimerState.PHASE_BREAK else FocusTimerState.PHASE_FOCUS,
+        val minutes = if (isBreak) ui.breakMinutes else ui.prefs.focusMinutes
+        val ex = extras.value
+        val sessionId = if (isBreak) timer.sessionId else ex.selectedSessionId
+        val examId = if (isBreak) timer.examId else ex.selectedExamId
+        val next = timer.copy(
+            phase = if (isBreak) FocusTimerState.PHASE_BREAK else FocusTimerState.PHASE_FOCUS,
             endAt = nowMs + minutes * 60_000L,
             pausedRemaining = 0L,
             blockMinutes = minutes,
@@ -138,7 +149,7 @@ class FocusViewModel(
             blockStartedAt = nowMs,
         )
         prefsRepo.setTimer(next)
-        FocusAlarm.schedule(appContext, next.endAt, isBreak = s.isBreak)
+        FocusAlarm.schedule(appContext, next.endAt, isBreak = isBreak)
     }
 
     fun pause() = viewModelScope.launch {
@@ -174,7 +185,7 @@ class FocusViewModel(
         FocusAlarm.cancel(appContext)
         if (t.phase == FocusTimerState.PHASE_FOCUS && (t.isRunning || t.isPaused)) logPartial(t)
         prefsRepo.setTimer(FocusTimerState())
-        extras.value = extras.value.copy(selectedSessionId = 0L, linkedLabel = null, linkedExamTitle = null)
+        extras.value = extras.value.copy(selectedSessionId = 0L, selectedExamId = 0L, linkedLabel = null, linkedExamTitle = null)
         onDone()
     }
 

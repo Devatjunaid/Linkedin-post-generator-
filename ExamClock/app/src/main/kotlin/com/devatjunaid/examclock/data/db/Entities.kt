@@ -83,6 +83,24 @@ data class StudyLogEntity(
     val manual: Boolean = false,
 )
 
+/** A practice test or past paper result for one exam. */
+@Entity(
+    tableName = "practice_scores",
+    foreignKeys = [
+        ForeignKey(entity = ExamEntity::class, parentColumns = ["id"], childColumns = ["examId"], onDelete = ForeignKey.CASCADE),
+    ],
+    indices = [Index("examId")],
+)
+data class PracticeScoreEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val examId: Long,
+    val title: String,
+    val score: Double,
+    val maxScore: Double,
+    val takenAt: Long,
+    val notes: String,
+)
+
 data class SessionWithExam(
     @Embedded val session: SessionEntity,
     @ColumnInfo(name = "examTitle") val examTitle: String?,

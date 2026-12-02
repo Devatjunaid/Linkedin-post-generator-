@@ -29,12 +29,14 @@ import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.LoadAdError
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 
 /**
  * Anchored adaptive banner.
  *
- * Request cap: if the first two load calls both fail, every further call waits 15 seconds.
- * Once an ad has loaded, the SDK's own refresh takes over and no manual retries are made.
+ * Request cap: if the first two load calls both fail, the next call waits 15 seconds, then the wait
+ * doubles, and it stops after a few failures. Once an ad has loaded, the SDK's own refresh takes
+ * over and no manual retries are made. No request is sent while the app is in the background.
  * The banner takes no space until an ad is actually showing.
  */
 @Composable
@@ -45,12 +47,10 @@ fun BannerAd(modifier: Modifier = Modifier) {
 
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val context = LocalContext.current
-        val widthDp = maxWidth.value.toInt().coerceAtLeast(320)
+        // The ad must never be wider than the space it is shown in.
+        val widthDp = maxWidth.value.toInt()
         val adSize = remember(widthDp) { AdSize.getLargeAnchoredAdaptiveBannerAdSize(context, widthDp) }
-        val policy = remember { AdRetryPolicy(immediateAttempts = 2, backoffMillis = 15_000L) }
-        var loaded by remember { mutableStateOf(false) }
-        var requestNumber by remember { mutableIntStateOf(0) }
-        var nextDelay by remember { mutableLongStateOf(0L) }
+        val lifecycleOwner = LocalLifecycleOwner.current
 
         val adView = remember(adSize) {
             AdView(context).apply {
@@ -58,6 +58,12 @@ fun BannerAd(modifier: Modifier = Modifier) {
                 setAdSize(adSize)
             }
         }
+
+        // Everything below belongs to one AdView: a new AdView (e.g. after rotation) starts clean.
+        val policy = remember(adView) { AdRetryPolicy() }
+        var loaded by remember(adView) { mutableStateOf(false) }
+        var requestNumber by remember(adView) { mutableIntStateOf(0) }
+        var nextDelay by remember(adView) { mutableLongStateOf(0L) }
 
         DisposableEffect(adView) {
             adView.adListener = object : AdListener() {
@@ -67,9 +73,13 @@ fun BannerAd(modifier: Modifier = Modifier) {
                 }
 
                 override fun onAdFailedToLoad(error: LoadAdError) {
+                    // After the first ad, the SDK's own refresh takes over. Before it, retry on the
+                    // policy's schedule and stop after a few failures instead of hammering AdMob.
                     if (!loaded) {
-                        nextDelay = policy.onFailure()
-                        requestNumber++
+                        policy.onFailure()?.let {
+                            nextDelay = it
+                            requestNumber++
+                        }
                     }
                 }
             }
@@ -78,10 +88,10 @@ fun BannerAd(modifier: Modifier = Modifier) {
 
         LaunchedEffect(adView, requestNumber) {
             if (requestNumber > 0) delay(nextDelay)
+            // Never request while the screen is in the background.
+            lifecycleOwner.lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
             adView.loadAd(AdRequest.Builder().build())
         }
-
-        val lifecycleOwner = LocalLifecycleOwner.current
         DisposableEffect(lifecycleOwner, adView) {
             val observer = LifecycleEventObserver { _, event ->
                 when (event) {

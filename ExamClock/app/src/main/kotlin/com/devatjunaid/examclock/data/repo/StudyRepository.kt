@@ -5,6 +5,7 @@ import com.devatjunaid.examclock.data.catalog.ExamCatalog
 import com.devatjunaid.examclock.data.catalog.ExamTemplate
 import com.devatjunaid.examclock.data.db.AppDatabase
 import com.devatjunaid.examclock.data.db.ExamEntity
+import com.devatjunaid.examclock.data.db.PracticeScoreEntity
 import com.devatjunaid.examclock.data.db.SessionEntity
 import com.devatjunaid.examclock.data.db.SessionWithExam
 import com.devatjunaid.examclock.data.db.StudyLogEntity
@@ -33,6 +34,7 @@ class StudyRepository(private val db: AppDatabase) {
     private val topics = db.topicDao()
     private val sessions = db.sessionDao()
     private val logs = db.studyLogDao()
+    private val scores = db.practiceScoreDao()
 
     private val zone: ZoneId get() = ZoneId.systemDefault()
 
@@ -146,6 +148,28 @@ class StudyRepository(private val db: AppDatabase) {
     suspend fun openSessionsOn(day: LocalDate): List<SessionEntity> =
         sessions.openBetween(day.startMillis(), day.plusDays(1).startMillis())
 
+    // ---- Practice tests ----------------------------------------------------------------------
+
+    fun observeScores(examId: Long): Flow<List<PracticeScoreEntity>> = scores.observeForExam(examId)
+    fun observeAllScores(): Flow<List<PracticeScoreEntity>> = scores.observeAll()
+    suspend fun scoreCount(examId: Long): Int = scores.countForExam(examId)
+
+    suspend fun addScore(examId: Long, title: String, score: Double, maxScore: Double, takenAt: Long, notes: String = "") {
+        if (maxScore <= 0.0 || score < 0.0) return
+        scores.insert(
+            PracticeScoreEntity(
+                examId = examId,
+                title = title.trim().take(80),
+                score = score,
+                maxScore = maxScore,
+                takenAt = takenAt,
+                notes = notes.trim().take(500),
+            ),
+        )
+    }
+
+    suspend fun deleteScore(score: PracticeScoreEntity) = scores.delete(score)
+
     // ---- Auto plan ---------------------------------------------------------------------------
 
     /**
@@ -168,7 +192,7 @@ class StudyRepository(private val db: AppDatabase) {
             )
         }
 
-        val busy = sessions.manualFrom(today.startMillis()).groupBy({ it.startAt.toLocalDate() }) {
+        val busy = sessions.keptFrom(today.startMillis()).groupBy({ it.startAt.toLocalDate() }) {
             val start = it.startAt.toLocalTime()
             BusyBlock(start, start.plusMinutes(it.durationMinutes.toLong()).let { end -> if (end < start) LocalTime.MAX else end })
         }

@@ -40,9 +40,9 @@ class AdsManager(private val app: Application) {
     val privacyOptionsRequired: StateFlow<Boolean> = _privacyOptionsRequired.asStateFlow()
 
     val interstitial = InterstitialController(app, BuildConfig.INTERSTITIAL_AD_UNIT_ID) { _ready.value }
+    val nativeAds = NativeAdPool(app, BuildConfig.NATIVE_AD_UNIT_ID) { _ready.value }
 
     val bannerUnitId: String get() = BuildConfig.BANNER_AD_UNIT_ID
-    val nativeUnitId: String get() = BuildConfig.NATIVE_AD_UNIT_ID
 
     /** Call from the activity's onCreate. Safe to call on every launch. */
     fun gatherConsent(activity: Activity) {
