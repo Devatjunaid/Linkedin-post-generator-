@@ -78,6 +78,7 @@ fun SettingsScreen(vm: AppViewModel, nav: NavController) {
     var confirmClear by remember { mutableStateOf(false) }
     var pendingImport by remember { mutableStateOf<String?>(null) }
 
+    val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) scope.launch {
             val json = vm.exportJson()
@@ -141,6 +142,7 @@ fun SettingsScreen(vm: AppViewModel, nav: NavController) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     ToggleRow("Daily reminder", "A notification when tasks are due or overdue", s.remindersOn) { v ->
                         vm.updateSettings { it.copy(remindersOn = v) }; vm.applyReminderSchedule(v, s.reminderHour)
+                        if (v && Build.VERSION.SDK_INT >= 33) notifLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                     }
                     if (s.remindersOn) {
                         Text("Notify at ${hourLabel(s.reminderHour)}", style = MaterialTheme.typography.bodyMedium)

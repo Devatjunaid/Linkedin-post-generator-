@@ -84,10 +84,12 @@ fun AppRoot(vm: AppViewModel, onExit: () -> Unit) {
             !s.onboarded -> 1
             else -> 2
         }
+        var justOnboarded by rememberSaveable { mutableStateOf(false) }
         LaunchedEffect(stage) {
+            if (stage == 1) justOnboarded = true
             if (stage == 2) {
                 vm.applyReminderSchedule(s.remindersOn, s.reminderHour)
-                if (Build.VERSION.SDK_INT >= 33 && s.remindersOn) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                if (justOnboarded && Build.VERSION.SDK_INT >= 33 && s.remindersOn) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         }
 
