@@ -1,0 +1,176 @@
+package app.homeupkeep.maintenancelog.data
+
+data class TaskTemplate(
+    val title: String,
+    val category: Category,
+    val intervalValue: Int,
+    val intervalUnit: IntervalUnit,
+    val mileageInterval: Int? = null,
+    val tip: String,
+    val estimatedCost: Double? = null,
+    val priority: Priority = Priority.NORMAL,
+) {
+    val scope: Scope get() = category.scope
+}
+
+object Presets {
+
+    val homeTemplates = listOf(
+        TaskTemplate("Replace HVAC air filter", Category.HVAC, 3, IntervalUnit.MONTHS,
+            tip = "1\" pleated filters every 90 days; monthly with pets or allergies.", estimatedCost = 15.0, priority = Priority.HIGH),
+        TaskTemplate("Furnace tune-up", Category.HVAC, 1, IntervalUnit.YEARS,
+            tip = "Book in early fall before the heating rush.", estimatedCost = 120.0),
+        TaskTemplate("A/C service & coil cleaning", Category.HVAC, 1, IntervalUnit.YEARS,
+            tip = "Schedule in spring. Clear 2 ft around the condenser.", estimatedCost = 130.0),
+        TaskTemplate("Test smoke & CO detectors", Category.SAFETY, 1, IntervalUnit.MONTHS,
+            tip = "Press the test button on every unit; replace units older than 10 years.", priority = Priority.HIGH),
+        TaskTemplate("Replace detector batteries", Category.SAFETY, 1, IntervalUnit.YEARS,
+            tip = "An easy habit: swap them when clocks change in the fall.", estimatedCost = 20.0),
+        TaskTemplate("Inspect fire extinguishers", Category.SAFETY, 1, IntervalUnit.MONTHS,
+            tip = "Gauge needle should be in the green zone."),
+        TaskTemplate("Flush water heater", Category.PLUMBING, 1, IntervalUnit.YEARS,
+            tip = "Drain a few gallons to clear sediment and extend tank life."),
+        TaskTemplate("Test water heater relief valve", Category.PLUMBING, 1, IntervalUnit.YEARS,
+            tip = "Lift the lever briefly; water should flow and stop cleanly."),
+        TaskTemplate("Check for leaks under sinks", Category.PLUMBING, 3, IntervalUnit.MONTHS,
+            tip = "Look for drips, stains or soft cabinet floors."),
+        TaskTemplate("Replace water filter", Category.PLUMBING, 6, IntervalUnit.MONTHS,
+            tip = "Fridge and under-sink filters.", estimatedCost = 40.0),
+        TaskTemplate("Clean gutters & downspouts", Category.ROOF_GUTTERS, 6, IntervalUnit.MONTHS,
+            tip = "Late spring and late fall, after the leaves drop.", estimatedCost = 150.0),
+        TaskTemplate("Roof inspection", Category.ROOF_GUTTERS, 1, IntervalUnit.YEARS,
+            tip = "Look for missing shingles, flashing gaps and moss."),
+        TaskTemplate("Clean dryer vent", Category.APPLIANCES, 1, IntervalUnit.YEARS,
+            tip = "Lint buildup is a leading cause of home dryer fires.", priority = Priority.HIGH),
+        TaskTemplate("Clean refrigerator coils", Category.APPLIANCES, 6, IntervalUnit.MONTHS,
+            tip = "Vacuum coils behind or beneath the fridge."),
+        TaskTemplate("Clean dishwasher filter", Category.APPLIANCES, 1, IntervalUnit.MONTHS,
+            tip = "Rinse the filter and run an empty hot cycle with vinegar."),
+        TaskTemplate("Clean range hood filter", Category.APPLIANCES, 3, IntervalUnit.MONTHS,
+            tip = "Soak in hot water with degreasing dish soap."),
+        TaskTemplate("Test GFCI outlets", Category.ELECTRICAL, 1, IntervalUnit.MONTHS,
+            tip = "Press TEST then RESET in kitchens, baths, garage and outdoors."),
+        TaskTemplate("Test sump pump", Category.PLUMBING, 3, IntervalUnit.MONTHS,
+            tip = "Pour a bucket of water into the pit; pump should kick on."),
+        TaskTemplate("Reseal deck", Category.EXTERIOR, 2, IntervalUnit.YEARS,
+            tip = "If water soaks in instead of beading, it's time.", estimatedCost = 250.0),
+        TaskTemplate("Power-wash siding", Category.EXTERIOR, 1, IntervalUnit.YEARS,
+            tip = "Use low pressure on vinyl to avoid forcing water behind panels."),
+        TaskTemplate("Inspect caulking & weatherstripping", Category.EXTERIOR, 1, IntervalUnit.YEARS,
+            tip = "Windows, doors and tubs. Gaps waste energy."),
+        TaskTemplate("Winterize sprinklers", Category.LAWN_GARDEN, 1, IntervalUnit.YEARS,
+            tip = "Blow out lines before the first hard freeze.", estimatedCost = 85.0),
+        TaskTemplate("Fertilize lawn", Category.LAWN_GARDEN, 3, IntervalUnit.MONTHS,
+            tip = "Follow the season: spring, early summer, fall."),
+        TaskTemplate("Sharpen mower blades", Category.LAWN_GARDEN, 1, IntervalUnit.YEARS,
+            tip = "Sharp blades cut cleanly and keep grass healthy."),
+        TaskTemplate("Pest control treatment", Category.PEST, 3, IntervalUnit.MONTHS,
+            tip = "Perimeter spray, or check bait stations.", estimatedCost = 110.0),
+        TaskTemplate("Termite inspection", Category.PEST, 1, IntervalUnit.YEARS,
+            tip = "Many lenders and warranties expect a yearly inspection."),
+        TaskTemplate("Deep clean carpets", Category.CLEANING, 1, IntervalUnit.YEARS,
+            tip = "Most carpet warranties require periodic cleaning.", estimatedCost = 200.0),
+        TaskTemplate("Chimney sweep & inspection", Category.HVAC, 1, IntervalUnit.YEARS,
+            tip = "Before the first fire of the season."),
+        TaskTemplate("Lubricate garage door", Category.GARAGE, 6, IntervalUnit.MONTHS,
+            tip = "Silicone spray on rollers, hinges and springs. Test auto-reverse."),
+        TaskTemplate("Seal driveway", Category.GARAGE, 2, IntervalUnit.YEARS,
+            tip = "Asphalt driveways: seal in warm, dry weather.", estimatedCost = 300.0),
+        TaskTemplate("Pool water test & shock", Category.POOL_SPA, 1, IntervalUnit.WEEKS,
+            tip = "Target pH 7.4–7.6 and free chlorine 1–3 ppm."),
+    )
+
+    val vehicleTemplates = listOf(
+        TaskTemplate("Oil & filter change", Category.OIL_FLUIDS, 6, IntervalUnit.MONTHS, 5000,
+            tip = "Synthetic oil often goes 7,500–10,000 mi; check your owner's manual.", estimatedCost = 75.0, priority = Priority.HIGH),
+        TaskTemplate("Tire rotation", Category.TIRES_BRAKES, 6, IntervalUnit.MONTHS, 6000,
+            tip = "Evens out tread wear. Often paired with the oil change.", estimatedCost = 30.0),
+        TaskTemplate("Check tire pressure", Category.TIRES_BRAKES, 1, IntervalUnit.MONTHS,
+            tip = "Use the PSI on the driver's door sticker, measured cold."),
+        TaskTemplate("Brake inspection", Category.TIRES_BRAKES, 1, IntervalUnit.YEARS, 12000,
+            tip = "Pads, rotors and fluid. Squealing means don't wait."),
+        TaskTemplate("Wheel alignment", Category.TIRES_BRAKES, 2, IntervalUnit.YEARS, 20000,
+            tip = "Also after hitting a big pothole or curb.", estimatedCost = 100.0),
+        TaskTemplate("Engine air filter", Category.ENGINE, 1, IntervalUnit.YEARS, 15000,
+            tip = "Replace sooner in dusty areas.", estimatedCost = 25.0),
+        TaskTemplate("Cabin air filter", Category.ENGINE, 1, IntervalUnit.YEARS, 15000,
+            tip = "Keeps dust and pollen out of the cabin.", estimatedCost = 25.0),
+        TaskTemplate("Spark plugs", Category.ENGINE, 8, IntervalUnit.YEARS, 100000,
+            tip = "Iridium plugs typically last ~100k mi.", estimatedCost = 250.0),
+        TaskTemplate("Transmission fluid", Category.OIL_FLUIDS, 4, IntervalUnit.YEARS, 60000,
+            tip = "Intervals vary widely; check the manual.", estimatedCost = 180.0),
+        TaskTemplate("Coolant flush", Category.OIL_FLUIDS, 5, IntervalUnit.YEARS, 50000,
+            tip = "Never open a hot radiator cap.", estimatedCost = 120.0),
+        TaskTemplate("Brake fluid flush", Category.OIL_FLUIDS, 2, IntervalUnit.YEARS,
+            tip = "Brake fluid absorbs moisture over time.", estimatedCost = 100.0),
+        TaskTemplate("Replace wiper blades", Category.DETAILING, 1, IntervalUnit.YEARS,
+            tip = "Streaks or chatter mean it's time.", estimatedCost = 35.0),
+        TaskTemplate("Battery test", Category.BATTERY, 1, IntervalUnit.YEARS,
+            tip = "Most auto parts stores test batteries at no charge. Batteries last 3–5 years."),
+        TaskTemplate("State inspection", Category.INSPECTION, 1, IntervalUnit.YEARS,
+            tip = "Requirements vary by state.", priority = Priority.HIGH),
+        TaskTemplate("Registration renewal", Category.INSPECTION, 1, IntervalUnit.YEARS,
+            tip = "Many DMVs let you renew online.", priority = Priority.HIGH),
+        TaskTemplate("Wash & wax", Category.DETAILING, 3, IntervalUnit.MONTHS,
+            tip = "Protects paint; wash the undercarriage after winter salt."),
+    )
+
+    val allTemplates get() = homeTemplates + vehicleTemplates
+
+    private val seasonal: Map<Season, List<Pair<String, String>>> = mapOf(
+        Season.SPRING to listOf(
+            "Service the A/C system" to "Book before the first heat wave.",
+            "Clean gutters & downspouts" to "Clear winter debris and check for damage.",
+            "Inspect roof for winter damage" to "Look for lifted or missing shingles.",
+            "Check exterior paint & siding" to "Touch up peeling spots.",
+            "Turn on outdoor faucets" to "Check for leaks from frozen pipes.",
+            "Test sprinkler system" to "Adjust heads and check for broken lines.",
+            "Clean window screens" to "Repair tears before bug season.",
+            "Fertilize & overseed lawn" to "Early spring feeding sets up the season.",
+        ),
+        Season.SUMMER to listOf(
+            "Clean & reseal deck" to "Hot, dry weeks are ideal.",
+            "Check A/C condensate line" to "Flush with vinegar to prevent clogs.",
+            "Clean ceiling fans" to "Set to counter-clockwise for cooling.",
+            "Inspect pool equipment" to "Pump, filter and chemical balance.",
+            "Trim trees away from the house" to "Keep branches 10 ft from the roof.",
+            "Clean grill & check gas lines" to "Soapy-water test on connections.",
+            "Check driveway for cracks" to "Fill cracks before they spread.",
+            "Wash windows inside & out" to "Long days make it easy to spot streaks.",
+        ),
+        Season.FALL to listOf(
+            "Schedule furnace tune-up" to "Before the heating rush.",
+            "Replace HVAC filter" to "Start the heating season fresh.",
+            "Clean gutters after leaves drop" to "Prevents ice dams in winter.",
+            "Winterize sprinklers & hoses" to "Blow out lines; disconnect hoses.",
+            "Seal gaps around windows & doors" to "Fresh caulk and weatherstripping.",
+            "Chimney sweep" to "Before the first fire.",
+            "Test smoke & CO detectors" to "Replace batteries when clocks change.",
+            "Rake & aerate lawn" to "Helps roots through the winter.",
+        ),
+        Season.WINTER to listOf(
+            "Prevent frozen pipes" to "Insulate exposed pipes; drip faucets on cold nights.",
+            "Watch for ice dams" to "Icicles along the eaves are a warning sign.",
+            "Stock salt & check snow blower" to "Fresh fuel and a test start.",
+            "Test sump pump" to "Snowmelt can overwhelm a weak pump.",
+            "Check attic insulation" to "Aim for R-38 or more in most US climates.",
+            "Reverse ceiling fans" to "Clockwise on low pushes warm air down.",
+            "Keep vents clear of snow" to "Furnace and dryer exhaust vents.",
+            "Pack a car winter kit" to "Scraper, blanket, jumper cables, flashlight.",
+        ),
+    )
+
+    fun seasonalItems(): List<ChecklistItem> = seasonal.flatMap { (season, items) ->
+        items.mapIndexed { i, (t, d) -> ChecklistItem(season = season, title = t, detail = d, sort = i) }
+    }
+
+    val contractorTrades = listOf(
+        "HVAC", "Plumber", "Electrician", "Roofer", "Handyman", "Landscaper", "Pest Control",
+        "Painter", "Cleaner", "Pool Service", "Mechanic", "Auto Body", "Tire Shop", "Appliance Repair", "Other",
+    )
+
+    val rooms = listOf(
+        "Kitchen", "Living Room", "Bedroom", "Bathroom", "Laundry", "Basement", "Attic",
+        "Garage", "Yard", "Utility Room", "Office", "Other",
+    )
+}

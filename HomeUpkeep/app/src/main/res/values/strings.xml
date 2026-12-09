@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">HomeUpkeep</string>
+    <string name="channel_reminders">Maintenance reminders</string>
+    <string name="channel_reminders_desc">Alerts when home or vehicle maintenance is due</string>
+</resources>

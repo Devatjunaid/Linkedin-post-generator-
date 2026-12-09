@@ -1,0 +1,4 @@
+-keepattributes *Annotation*, InnerClasses
+-keep,includedescriptorclasses class app.homeupkeep.maintenancelog.**$$serializer { *; }
+-keepclassmembers class app.homeupkeep.maintenancelog.** { *** Companion; }
+-keepclasseswithmembers class app.homeupkeep.maintenancelog.** { kotlinx.serialization.KSerializer serializer(...); }

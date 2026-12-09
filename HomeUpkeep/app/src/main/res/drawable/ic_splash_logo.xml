@@ -1,0 +1,23 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:name="logo" android:pivotX="54" android:pivotY="54" android:scaleX="0.8" android:scaleY="0.8">
+        <path android:name="body" android:fillColor="#FFFFFF"
+            android:pathData="M36,51 L54,36.5 L72,51 L72,76 Q72,78 70,78 L38,78 Q36,78 36,76 Z" />
+        <path android:name="door" android:fillColor="#123E68"
+            android:pathData="M43,57 L65,57 L65,78 L43,78 Z" />
+        <path android:name="slats" android:strokeColor="#FFFFFF" android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:pathData="M46,62 L62,62 M46,67 L62,67 M46,72 L62,72" />
+        <path android:name="roof" android:strokeColor="#FFFFFF" android:strokeWidth="7"
+            android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M28,51 L54,30 L80,51" />
+        <path android:name="ring" android:fillColor="#17507F"
+            android:pathData="M74,61.5 A12.5,12.5 0 1,1 73.99,61.5 Z" />
+        <path android:name="badge" android:fillColor="#F4A63A"
+            android:pathData="M74,63.5 A10.5,10.5 0 1,1 73.99,63.5 Z" />
+        <path android:name="check" android:strokeColor="#0B2239" android:strokeWidth="3"
+            android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M68.8,74.2 L72.4,77.6 L79.2,70.6" />
+    </group>
+</vector>
