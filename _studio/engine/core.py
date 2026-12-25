@@ -546,7 +546,9 @@ class Raw(Block):
         return f'<div class="raw{self.fcls()}">{self.s}</div>' if self.fill else self.s
 
     def docx(self, d):
-        if self.t:
+        if callable(self.t):
+            self.t(d)
+        elif self.t:
             d.md(self.t)
 
 
