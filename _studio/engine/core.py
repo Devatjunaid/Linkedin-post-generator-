@@ -437,16 +437,19 @@ class Week(Block):
 class Habit(Block):
     """Rows of items x day boxes."""
 
-    def __init__(self, items, days=31, fill=False, label='Item', ticks=None):
+    def __init__(self, items, days=31, fill=False, label='Item', ticks=None, heads=None, lw='3.4fr'):
         self.items, self.days, self.fill, self.label = items, days, fill, label
         self.ticks = ticks or {}
+        self.heads, self.lw = heads, lw
+        if heads:
+            self.days = len(heads)
 
     def html(self, ctx):
-        tmpl = f'3.4fr repeat({self.days}, 1fr)'
+        tmpl = f'{self.lw} repeat({self.days}, 1fr)'
         n = len(self.items)
         rt = f'auto repeat({n},minmax(0,1fr))' if self.fill else f'auto repeat({n},0.28in)'
         out = [f'<div class="tbl habit{self.fcls()}" style="grid-template-columns:{tmpl};grid-template-rows:{rt}"><div class="th">{esc(self.label)}</div>']
-        out += [f'<div class="th ctr hd">{i+1}</div>' for i in range(self.days)]
+        out += [f'<div class="th ctr hd">{esc(self.heads[i]) if self.heads else i+1}</div>' for i in range(self.days)]
         for ri, it in enumerate(self.items):
             out.append(f'<div class="td rl">{esc(it)}</div>')
             for i in range(self.days):
@@ -456,7 +459,7 @@ class Habit(Block):
         return ''.join(out)
 
     def docx(self, d):
-        d.table([self.label] + [str(i + 1) for i in range(self.days)], [[it] + [''] * self.days for it in self.items],
+        d.table([self.label] + (list(self.heads) if self.heads else [str(i + 1) for i in range(self.days)]), [[it] + [''] * self.days for it in self.items],
                 widths=[6] + [1] * self.days, small=True)
 
 
