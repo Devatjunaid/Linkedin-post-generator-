@@ -373,14 +373,15 @@ class KV(Block):
             out += [f'<div class="kh">{esc(h)}</div>' for h in self.head]
         for r in self.rows:
             for i, c in enumerate(r):
-                out.append(f'<div class="{"kk" if i == 0 else "kvv"}">{md_inline(c)}</div>')
+                out.append(f'<div class="{"kk" if i == 0 else "kvv"}">{c if str(c).startswith("<") else md_inline(c)}</div>')
         out.append('</div>')
         return ''.join(out)
 
     def docx(self, d):
         if self.title:
             d.heading(self.title, 3)
-        d.table(self.head or [''] * len(self.rows[0]), self.rows, widths=self.widths, head=bool(self.head), plain=True)
+        rows = [[re.sub(r'<[^>]+>', '', str(c)) for c in r] for r in self.rows]
+        d.table(self.head or [''] * len(self.rows[0]), rows, widths=self.widths, head=bool(self.head), plain=True)
 
 
 class Calendar(Block):
@@ -502,6 +503,24 @@ class Photo(Block):
         pass
 
 
+class GridPaper(Block):
+    def __init__(self, fill=True, h='4in', step='0.25in', dots=False):
+        self.fill, self.h, self.step, self.dots = fill, h, step, dots
+
+    def html(self, ctx):
+        h = '' if self.fill else f'height:{self.h};'
+        if self.dots:
+            bg = f'background-image:radial-gradient(circle,var(--line) 1px,transparent 1.2px);background-size:{self.step} {self.step}'
+        else:
+            bg = (f'background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);'
+                  f'background-size:{self.step} {self.step}')
+        return f'<div class="gridpaper{self.fcls()}" style="{h}{bg};border:1px solid var(--line);border-radius:var(--radius)" data-field="multi"></div>'
+
+    def docx(self, d):
+        d.para('(Sketch area — print the PDF version for a grid.)', italic=True)
+        d.lines(10)
+
+
 class Spacer(Block):
     def __init__(self, h='0.1in', fill=False):
         self.h, self.fill = h, fill
@@ -577,6 +596,7 @@ class Doc:
         self.section = ''
         self.sections = []  # (title, page index)
         self.extra_fonts = []
+        self.cls = ''  # default css class for new pages (e.g. colour-coded sections)
 
     # --- page constructors -------------------------------------------------
     def cover(self, title, sub, photo=None, style='split', badge=None, kicker=None, note=None, pos='center'):
@@ -588,10 +608,10 @@ class Doc:
     def divider(self, title, sub='', photo=None, num=None, pos='center'):
         self.section = title
         self.sections.append((title, len(self.pages)))
-        self.pages.append(Page('divider', title, sub=sub, data=dict(photo=photo, num=num, pos=pos)))
+        self.pages.append(Page('divider', title, sub=sub, data=dict(photo=photo, num=num, pos=pos), cls=self.cls))
 
     def page(self, title, blocks, sub='', kicker=None, cls='', docx=True):
-        self.pages.append(Page('page', title, blocks=blocks, sub=sub, kicker=kicker if kicker is not None else self.section, cls=cls, docx=docx))
+        self.pages.append(Page('page', title, blocks=blocks, sub=sub, kicker=kicker if kicker is not None else self.section, cls=cls or self.cls, docx=docx))
 
     def cards(self, cards, render, per=2, title=None, cls=''):
         """cards: list of dicts; render(card)->html. per: 1, 2 or 4 per page."""
@@ -600,6 +620,12 @@ class Doc:
 
     def custom(self, html_s, cls='', docx_text=None):
         self.pages.append(Page('custom', '', data=dict(html=html_s, docx_text=docx_text), cls=cls))
+
+    def find(self, text):
+        for i, p in enumerate(self.pages):
+            if text.lower() in (p.title or '').lower():
+                return i + 1
+        raise KeyError(text)
 
     def certificate(self, title, line1, line2='', sign=('Signed', 'Date')):
         self.pages.append(Page('cert', title, sub=line1, data=dict(line2=line2, sign=sign)))
@@ -638,14 +664,14 @@ class Doc:
             d = p.data
             k = self.sections.index((p.title, i)) + 1 if (p.title, i) in self.sections else ''
             ph = f'<div class="dv-photo" style="background-image:url(\'{photo_url(d["photo"])}\');background-position:{d.get("pos","center")}"></div>' if d.get('photo') else ''
-            return (f'<section class="page divider{" has-photo" if d.get("photo") else ""}">{ph}<div class="dv-body"><div class="dv-num">{k:02d}</div>'
+            return (f'<section class="page divider {p.cls}{" has-photo" if d.get("photo") else ""}">{ph}<div class="dv-body"><div class="dv-num">{k:02d}</div>'
                     f'<h1 class="dv-title">{esc(p.title)}</h1><div class="dv-sub">{md_inline(p.sub)}</div></div>{foot}</section>')
         if p.kind == 'cards':
             d = p.data
             inner = ''.join(f'<div class="card-slot">{d["render"](c)}</div>' for c in d['cards'])
             return f'<section class="page cardpage per-{d["per"]} {p.cls}"><div class="cards">{inner}</div></section>'
         if p.kind == 'custom':
-            return f'<section class="page custom {p.cls}">{p.data["html"]}{foot}</section>'
+            return f'<section class="page custom {p.cls}">{p.data["html"]}{foot if "nofoot" not in p.cls else ""}</section>'
         if p.kind == 'cert':
             d = p.data
             sg = ''.join(f'<div class="cert-s"><span class="ln" data-field="text"></span><label>{esc(s)}</label></div>' for s in d['sign'])

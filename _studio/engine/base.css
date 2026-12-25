@@ -86,7 +86,7 @@ body{font-family:var(--body),'Inter',sans-serif;color:var(--ink);font-size:var(-
 
 /* ---------- callouts / steps / kv ---------- */
 .callout{background:var(--soft);border-radius:var(--radius);padding:0.12in 0.16in;display:flex;gap:0.14in;align-items:flex-start;border-left:3px solid var(--accent)}
-.co-l{font-size:7pt;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);white-space:nowrap;padding-top:2px;min-width:0.6in}
+.co-l{font-size:7pt;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);padding-top:2px;flex:0 0 0.85in;line-height:1.3}
 .co-t p{margin-bottom:3px}.co-t ul{margin-left:0.16in}
 .callout.example{border-left-color:var(--hw)}
 .callout.example .co-l{color:var(--hw)}
