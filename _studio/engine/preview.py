@@ -8,12 +8,19 @@ from .pack import run_render, thumbs
 E = lambda s: _h.escape(str(s))
 
 
-def xlsx_html(xlsx_recalc, sheet, max_rows=16, max_cols=8, start_row=1, title=None, col_w=None):
+STATUS_COLORS = {'OVERDUE': ('FDE2DC', 'B5422B'), 'LATE': ('FDE2DC', 'B5422B'), 'BEHIND': ('FFF1D6', '9A6A10'), 'DUE SOON': ('FFF1D6', '9A6A10'), 'PART-PAID': ('FFF1D6', '9A6A10'), 'SOON': ('FFF1D6', '9A6A10'),
+                 'ON TRACK': ('E3F6EA', '1E7B46'), 'PAID': ('E3F6EA', '1E7B46'), 'DONE': ('E3F6EA', '1E7B46'), 'COMPLETE': ('E3F6EA', '1E7B46'), 'APPROVED': ('E3F6EA', '1E7B46'), 'DUE': ('E8EEFF', '2D5BFF'), 'ON HOLD': ('F0F0F0', '666666')}
+
+
+def xlsx_html(xlsx_recalc, sheet, max_rows=16, max_cols=8, start_row=1, title=None, col_w=None, status_colors=True):
     """Render a spreadsheet region as an app-window mock using real computed values."""
     import openpyxl
     wb = openpyxl.load_workbook(xlsx_recalc, data_only=True)
     ws = wb[sheet]
-    tabs = ''.join(f'<span class="xt{" on" if n == sheet else ""}">{E(n)}</span>' for n in wb.sheetnames[:7])
+    names = wb.sheetnames
+    k = names.index(sheet)
+    win = names[:7] if k < 7 else names[k - 6:k + 1]
+    tabs = ''.join(f'<span class="xt{" on" if n == sheet else ""}">{E(n)}</span>' for n in win)
     rows = []
     letters = [openpyxl.utils.get_column_letter(c) for c in range(1, max_cols + 1)]
     rows.append('<tr><th class="xc"></th>' + ''.join(f'<th class="xc">{l}</th>' for l in letters) + '</tr>')
@@ -22,7 +29,10 @@ def xlsx_html(xlsx_recalc, sheet, max_rows=16, max_cols=8, start_row=1, title=No
         for c in range(1, max_cols + 1):
             cell = ws.cell(row=r, column=c)
             v = cell.value
-            if isinstance(v, float):
+            if isinstance(v, int) and not isinstance(v, bool):
+                fmt = cell.number_format or ''
+                v = f'{v*100:.0f}%' if '%' in fmt else (f'{v:,.2f}' if '0.00' in fmt else f'{v:,}')
+            elif isinstance(v, float):
                 fmt = cell.number_format or ''
                 if '%' in fmt:
                     v = f'{v*100:.0f}%'
@@ -44,6 +54,9 @@ def xlsx_html(xlsx_recalc, sheet, max_rows=16, max_cols=8, start_row=1, title=No
                 st.append(f'color:#{cell.font.color.rgb[-6:]}')
             if cell.font and cell.font.sz and cell.font.sz > 13:
                 st.append(f'font-size:{min(cell.font.sz, 20)*1.0}px')
+            if status_colors and isinstance(v, str) and v in STATUS_COLORS:
+                bg, fg = STATUS_COLORS[v]
+                st += [f'background:#{bg}', f'color:#{fg}', 'font-weight:700']
             cells.append(f'<td style="{";".join(st)}">{E(v)}</td>')
         rows.append('<tr>' + ''.join(cells) + '</tr>')
     colgroup = ''
@@ -81,13 +94,14 @@ body{width:W;height:H;overflow:hidden;font-family:'Inter',sans-serif;background:
 
 class Previews:
     def __init__(self, product, theme, photos, cover_pdf, page_nums, stats, included, headline=None, sub=None,
-                 xlsx_mock=None, card_pages=None, extra_css='', labels=None):
+                 xlsx_mock=None, card_pages=None, extra_css='', labels=None, xlsx_slides=None):
         self.p, self.t, self.photos = product, theme, photos
         self.cover_pdf, self.page_nums = cover_pdf, page_nums
         self.stats, self.included = stats, included
         self.headline = headline or product.title
         self.sub = sub or product.tagline
         self.xlsx_mock = xlsx_mock
+        self.xlsx_slides = xlsx_slides or []
         self.labels = labels or {}
         self.extra_css = extra_css
         self.dir = os.path.join(BUILD, 'preview', product.folder)
@@ -197,6 +211,13 @@ class Previews:
 <div style="position:absolute;left:70px;top:620px;width:520px"><div class="kick" style="font-size:17px">{E(self.p.category)}</div>
 <div class="hd" style="font-size:60px;margin:18px 0 22px">{E(self.headline)}</div>
 <div style="font-size:22px;color:var(--muted);line-height:1.45">{E(' · '.join(self.stats[:2]))}</div></div>""", 1200, 1200)
+        for n, (kick, head, sub, mock) in enumerate(self.xlsx_slides):
+            add(f'{7 + n:02d}_spreadsheet_{n + 1}', f"""
+<div style="position:absolute;inset:0;background:var(--soft)"></div>
+<div style="position:absolute;left:80px;top:0;bottom:0;width:430px;display:flex;flex-direction:column;justify-content:center">
+<div class="kick">{E(kick)}</div><div class="hd" style="font-size:54px;margin:18px 0 24px">{E(head)}</div>
+<div style="font-size:22px;line-height:1.5;color:var(--muted)">{E(sub)}</div></div>
+<div style="position:absolute;left:560px;top:50%;transform:translateY(-50%);width:1300px;display:flex;flex-direction:column;gap:36px">{''.join(mock) if isinstance(mock, list) else mock}</div>""")
         run_render(jobs, self.p.folder + '_preview')
         for j in jobs:
             self.p.add_file('PREVIEW_IMAGES/' + os.path.basename(j['png']), 'Promotional image')
