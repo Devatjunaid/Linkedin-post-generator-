@@ -91,7 +91,7 @@ No. It is an organizing tool. It does not recommend investments or promise savin
 Any — set the symbol in the spreadsheet; the printables are currency-neutral.
 
 **Does it work in Google Sheets?**  
-Yes, a Google Sheets–ready copy (no charts) is included with import steps.
+A Google Sheets–ready copy (no charts) is included with step-by-step import instructions. It uses only standard functions available in Google Sheets; formulas were tested in LibreOffice Calc rather than inside Google Sheets, so check results after importing.
 
 **Can I change categories?**  
 Yes — edit them in Settings and mark each as Fixed, Variable or Savings.
