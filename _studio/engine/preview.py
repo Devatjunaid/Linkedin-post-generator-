@@ -184,7 +184,7 @@ class Previews:
         else:
             ftpos = 'top:300px'
         add('05_bundle', f"""
-<div style="position:absolute;left:90px;top:70px"><div class="kick">The complete bundle</div><div class="hd" style="font-size:56px;margin-top:12px">{E(self.headline)}</div></div>
+<div style="position:absolute;left:90px;top:70px"><div class="kick">The complete bundle</div><div class="hd" style="font-size:{56 if len(self.headline) <= 40 else 46 if len(self.headline) <= 50 else 40}px;margin-top:12px;max-width:1080px">{E(self.headline)}</div></div>
 {fanh}
 <div style="position:absolute;left:1180px;{ftpos};width:640px;z-index:30">{ft}</div>{xm}""")
         # 06 square ----------------------------------------------------------------

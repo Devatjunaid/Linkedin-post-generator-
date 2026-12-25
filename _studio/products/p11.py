@@ -120,7 +120,11 @@ def kit():
     ])
     d.page('Pantry organization labels — how to use', [
         Steps([('Print', 'Print the label pages on full-sheet sticker paper or card at 100% scale.'), ('Cut', 'Cut along the dashed lines.'), ('Stick or clip', 'Stick to jars, bins or shelf edges, or slide into label holders.'), ('Date labels', 'Use the date labels for opened jars, leftovers and freezer meals.')]),
+        Table([('Label page', 1.6), ('What is on it', 3.2), ('Count', 0.6)], rows=0, first_col_bold=True, rowh='0.42in',
+              data=[['Pantry categories', 'Baking, cereals, pasta, rice, sauces, spices, snacks, tea & coffee, use first, back stock and more', '20'], ['Fridge & freezer zones', 'Dairy, leftovers, ready to eat, freezer meals, frozen veg, batch cooking and more', '20'],
+                    ['Blank labels', 'Write your own categories with a permanent marker', '20'], ['Date labels', 'Item, opened / made and use-by — for jars, leftovers and freezer meals', '24']]),
         Callout('Blank labels are included for your own categories — write with a permanent marker.', 'Tip'),
+        Box('Label ideas for a calmer kitchen', [Checklist(['A "Use first" bin at eye level in the pantry and fridge', 'One label per bin — not per item', 'Matching colours for pantry (teal) and fridge/freezer (orange)', 'Date labels on every freezer meal', 'A "Back stock" shelf for spare staples'], compact=True)], tone='soft'),
     ], kicker='Labels')
     colors = ['#2F7A78', '#D9822B']
     for (name, words), col in zip(LABEL_SETS, colors):
@@ -147,8 +151,8 @@ SAMPLE_INV = [
     ('Rolled oats', 'Breakfast & cereals', 'Pantry', 0, 'bag', 1, 2, 40, None, 2.10, 'High'),
     ('Chopped tomatoes', 'Canned & jarred', 'Pantry', 6, 'tin', 4, 8, 10, 600, 0.70, 'Low'),
     ('Chickpeas', 'Canned & jarred', 'Pantry', 3, 'tin', 2, 4, 25, 500, 0.65, 'Low'),
-    ('Plain flour', 'Baking', 'Pantry', 1, 'kg bag', 1, 2, 60, 120, 0.90, 'Medium'),
-    ('Olive oil', 'Oils & vinegars', 'Pantry', 1, 'bottle', 1, 2, 30, 280, 5.50, 'Medium'),
+    ('Plain flour', 'Baking', 'Pantry', 2, 'kg bag', 1, 2, 60, 120, 0.90, 'Medium'),
+    ('Olive oil', 'Oils & vinegars', 'Pantry', 2, 'bottle', 1, 2, 30, 280, 5.50, 'Medium'),
     ('Milk', 'Dairy & eggs', 'Fridge', 1, 'litre', 2, 3, 2, 3, 1.10, 'High'),
     ('Eggs', 'Dairy & eggs', 'Fridge', 6, 'eggs', 6, 12, 5, 12, 0.25, 'Medium'),
     ('Yoghurt', 'Dairy & eggs', 'Fridge', 2, 'pot', 1, 3, 6, -1, 1.90, 'Low'),
@@ -157,10 +161,10 @@ SAMPLE_INV = [
     ('Frozen peas', 'Fruit & vegetables', 'Freezer', 2, 'bag', 1, 2, 30, 240, 1.50, 'Low'),
     ('Chicken thighs', 'Meat, fish & alternatives', 'Freezer', 4, 'portion', 2, 6, 25, 65, 1.60, 'Medium'),
     ('Chilli (batch)', 'Ready meals & leftovers', 'Freezer', 3, 'portion', 0, 0, 40, 50, 0, 'Low'),
-    ('Bread', 'Breakfast & cereals', 'Freezer', 1, 'loaf', 1, 2, 12, 80, 1.20, 'Medium'),
+    ('Bread', 'Breakfast & cereals', 'Freezer', 2, 'loaf', 1, 2, 12, 80, 1.20, 'Medium'),
     ('Coffee', 'Drinks', 'Cupboard', 0, 'jar', 1, 2, 35, None, 4.80, 'High'),
-    ('Peanut butter', 'Condiments & sauces', 'Pantry', 1, 'jar', 1, 2, 20, 200, 2.30, 'Low'),
-    ('Cumin', 'Herbs & spices', 'Cupboard', 1, 'jar', 1, 1, 200, 10, 1.20, 'Low'),
+    ('Peanut butter', 'Condiments & sauces', 'Pantry', 2, 'jar', 1, 2, 20, 200, 2.30, 'Low'),
+    ('Cumin', 'Herbs & spices', 'Cupboard', 1, 'jar', 0, 1, 200, 10, 1.20, 'Low'),
     ('Crisps', 'Snacks', 'Cupboard', 4, 'pack', 2, 6, 7, 45, 0.80, 'Low'),
 ]
 WASTE = [('Spinach', 1, 'bag', 'Went past date', 1.30, 12), ('Bread', 2, 'slice', 'Went stale', 0.20, 9), ('Leftover curry', 1, 'portion', 'Forgotten at back', 2.00, 4), ('Yoghurt', 1, 'pot', 'Bought too much', 0.95, 40)]
