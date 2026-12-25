@@ -50,6 +50,20 @@ def act_card(c):
 <div class="ac-f"><span>Tried on: __________</span><span>My dog's rating: ☆ ☆ ☆ ☆ ☆</span></div></div>'''
 
 
+def blank_card(c):
+    col = CC[c['key']]
+    rows = ''.join(f'<div class="bl-r"><b>{l}</b><span></span></div>' for l in ['Activity name', 'Difficulty', 'Time', 'Materials'])
+    return f'''<div class="ac" style="--c:{col}">
+<div class="ac-h"><div class="ac-ic">{icon(c["key"], 26)}</div><div class="ac-ttl"><div class="ac-cat">{esc(c["cat"])} · your own</div><div class="ac-n">Create your own activity</div></div></div>
+<div style="padding:0.12in 0.22in 0">{rows}</div><div class="ac-l" style="margin:6px 0.22in 0">Step by step</div><div class="ac-notes"></div>
+<div class="ac-safe"><b>Safety</b> Check every material is safe for your dog and supervise new activities.</div>
+<div class="ac-f"><span>Tried on: __________</span><span>My dog's rating: ☆ ☆ ☆ ☆ ☆</span></div></div>'''
+
+
+def deck_card(c):
+    return blank_card(c) if c.get('blank') else act_card(c)
+
+
 CARD_CSS = '''.ac{border-radius:20px;background:#fff;border:2px solid var(--c);height:100%;display:flex;flex-direction:column;overflow:hidden}
 .ac-h{background:var(--c);color:#fff;display:flex;align-items:center;gap:12px;padding:0.13in 0.22in}
 .ac-ic{width:0.48in;height:0.48in;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
@@ -64,6 +78,7 @@ CARD_CSS = '''.ac{border-radius:20px;background:#fff;border:2px solid var(--c);h
 .ac-l{font-size:7pt;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--c);margin-bottom:4px}
 .ac-side{display:flex;flex-direction:column;gap:8px}.ac-box{background:color-mix(in srgb,var(--c) 8%,white);border-radius:12px;padding:8px 10px;font-size:9.8pt}
 .ac-safe{margin:0 0.22in;border-left:3px solid var(--c);background:#FFF8EE;padding:7px 10px;font-size:9.4pt;border-radius:0 8px 8px 0}.ac-safe b{color:#B5522B;font-size:7pt;letter-spacing:.12em;text-transform:uppercase;margin-right:6px}
+.bl-r{display:flex;gap:10px;align-items:flex-end;margin-bottom:10px;font-size:9.5pt}.bl-r b{color:var(--c);white-space:nowrap}.bl-r span{flex:1;border-bottom:1px solid var(--line);height:1.1em}
 .ac-f{display:flex;justify-content:space-between;padding:0.07in 0.22in 0.1in;font-size:8pt;color:var(--muted)}
 .catdv{flex:1;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;background:var(--c)}
 .catdv .ph{flex:1.3;background-size:cover;background-position:center}.catdv .tx{padding:0.4in 0.5in;color:#fff}
@@ -100,7 +115,9 @@ def deck_doc():
             c['docx'] = (lambda c=c, name=name, diff=diff, mins=mins, where=where, equip=equip, steps=steps, easier=easier, harder=harder, safety=safety: (lambda w: (
                 w.heading(f'{c["n"]:03d} · {name}  ({c["cat"]})', 2), w.para(f'Difficulty: {DIFF[diff]}   Time: {mins} min   Where: {where}', bold=True), w.para(f'You need: {equip}'),
                 [w.para(f'{k + 1}. {s}') for k, s in enumerate(steps)], w.para('Make it easier: ' + easier), w.para('Make it harder: ' + harder), w.para('Safety: ' + safety, italic=True))))()
-        d.cards(cs, act_card, per=2)
+        if len(cs) % 2:
+            cs = cs + [dict(blank=True, key=key, cat=cname, docx=lambda w, cname=cname: (w.heading(f'Create your own activity ({cname})', 2), [w.para(l + ': ________________________') for l in ['Activity name', 'Difficulty', 'Time', 'Materials', 'Steps', 'Safety']]))]
+        d.cards(cs, deck_card, per=2)
     return d
 
 
