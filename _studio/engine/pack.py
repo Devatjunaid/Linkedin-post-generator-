@@ -22,6 +22,43 @@ def run_render(jobs, tag):
     return json.load(open(jp.replace('.json', '.report.json')))
 
 
+def docx_fit(doc, path, size, only):
+    """Build the DOCX, render it with LibreOffice, and trim writing lines on pages that spill onto an otherwise blank page."""
+    import fitz, subprocess, tempfile, re as _re
+    trim = {}
+    nobreak = set()
+    for it in range(7):
+        doc.to_docx(path, size=size, only=only, trim=trim, nobreak=nobreak)
+        tmp = tempfile.mkdtemp()
+        subprocess.run(['soffice', '--headless', '--convert-to', 'pdf', '--outdir', tmp, path], capture_output=True, timeout=240)
+        pdfs = [f for f in os.listdir(tmp) if f.endswith('.pdf')]
+        if not pdfs:
+            return []
+        texts = [pg.get_text() for pg in fitz.open(os.path.join(tmp, pdfs[0]))]
+        blank = [k for k, t in enumerate(texts) if len(_re.sub(r'[\d\s]', '', t)) < 3]
+        if not blank:
+            return []
+        added = False
+        order = getattr(doc, '_docx_order', [])
+        for k in blank:
+            for back in range(k - 1, max(-1, k - 4), -1):
+                top = texts[back][:400]
+                cands = sorted((top.find(ttl[:40]), -len(ttl), i) for i, ttl in order if len(ttl) > 3 and ttl[:40] in top)
+                hit = [cands[0][2]] if cands else []
+                if hit:
+                    if trim.get(hit[-1], 0) < 3:
+                        trim[hit[-1]] = trim.get(hit[-1], 0) + 1; added = True
+                    else:
+                        idx = [i for i, _ in order]
+                        pos = idx.index(hit[-1])
+                        if pos + 1 < len(idx) and idx[pos + 1] not in nobreak:
+                            nobreak.add(idx[pos + 1]); added = True
+                    break
+        if not added:
+            return [k + 1 for k in blank]
+    return [k + 1 for k in blank]
+
+
 def make_fillable(pdf_in, fields_json, pdf_out):
     import pymupdf
     fields = json.load(open(fields_json))
@@ -152,7 +189,9 @@ class Product:
             if o['docx']:
                 for size, tag in (('letter', 'US_LETTER'), ('a4', 'A4')):
                     name = f'{base}_EDITABLE_{tag}.docx'
-                    doc.to_docx(self.path('EDITABLE_FILES', name), size=size, only=o['docx_only'])
+                    blanks = docx_fit(doc, self.path('EDITABLE_FILES', name), size, o['docx_only'])
+                    if blanks:
+                        self.qa.setdefault('docx_blank_pages', []).append((name, blanks))
                     self.files[f'EDITABLE_FILES/{name}'] = (o['docx_desc'] or ('Editable Word version of ' + o['desc'].lower())) + f' ({"US Letter" if size == "letter" else "A4"})'
                     self.qa['docx'].append(name)
         return rep

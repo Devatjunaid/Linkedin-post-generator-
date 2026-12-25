@@ -494,7 +494,7 @@ Print it in US Letter or A4, use what you need, and reprint the trackers for per
     customer='Busy individuals, couples and families who want a tidy, organised home but do not have time to plan it — especially people who feel overwhelmed by housework, share a home with others and want chores split fairly, or have tried cleaning “marathons” that never last.',
     benefits=['Know exactly what to do each day — no more deciding where to start', 'Keep the house presentable with just 15 minutes each evening', 'Spread cleaning across the week so weekends stay free',
               'Share chores fairly with a clear responsibility chart', 'Never run out of essentials thanks to simple inventories and minimum levels', 'Remember occasional jobs like filter changes and alarm tests',
-              'Organise each room using a proven zone-based method', 'Build momentum with a 30-day challenge of short, specific missions', 'See how to fill every page with realistic completed examples',
+              'Organise each room using a simple zone-based method', 'Build momentum with a 30-day challenge of short, specific missions', 'See how to fill every page with realistic completed examples',
               'Work on paper or digitally — PDF, Word and spreadsheet versions included'],
     included=['51-page Home Reset Workbook (US Letter + A4 PDF)', 'Daily 15-minute reset checklist and monthly reset tracker', 'Morning and evening household routines', 'Weekly cleaning schedule (tasks for every day) + blank planner',
               'Monthly deep-cleaning checklist and 12-month tracker', '7 room-by-room organisation guides: kitchen, living room, bedrooms, bathrooms, laundry, storage, home office', 'Appliance and equipment maintenance tracker',

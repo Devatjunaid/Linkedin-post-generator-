@@ -299,11 +299,17 @@ class Lines(Block):
         return f'{lab}<div class="lines{self.fcls()}" style="--gap:{self.gap};{h}"{fld}>{txt}</div>'
 
     def docx(self, d):
+        tr = getattr(d, 'trim', 0)
+        if tr >= 2 and self.fill:
+            return
         if self.label:
             d.para(self.label, bold=True, color=d.accent)
         if self.text:
             d.para(self.text, italic=True)
-        d.lines(min(self.n if not self.fill else 8, 14))
+        n = min(self.n, 14) if not self.fill else 2
+        if tr:
+            n = 0 if self.fill else max(1, n // (2 * tr))
+        d.lines(n)
 
 
 class Fields(Block):
@@ -696,7 +702,7 @@ class Doc:
                 f'<body class="hs-{t.header} cb-{t.cb}">{pages}</body></html>')
 
     # --- docx ---------------------------------------------------------------
-    def to_docx(self, path, size='letter', title=None, only=None):
+    def to_docx(self, path, size='letter', title=None, only=None, trim=(), nobreak=()):
         from .docxw import DocxWriter
         w = DocxWriter(self.theme, size)
         w.title_page(title or self.name, self.product.get('title', ''), 'Editable version — type directly into the tables and fields, or print.')
@@ -704,10 +710,16 @@ class Doc:
         for i, p in enumerate(self.pages):
             if p.kind not in ('page', 'cards', 'cert', 'custom') or not p.docx:
                 continue
+            if p.kind == 'custom' and not p.data.get('docx_text'):
+                continue
             if only and not only(p):
                 continue
-            if not first:
-                w.page_break()
+            body = w.doc.element.body
+            n0 = len(body)
+            w.trim = trim.get(i, 0) if isinstance(trim, dict) else (1 if i in trim else 0)
+            self._docx_order = getattr(self, '_docx_order', []) if not first else []
+            self._docx_order.append((i, re.sub(r'\*', '', p.title or '')))
+            need_break = not first and i not in nobreak
             first = False
             if p.kind == 'page':
                 if p.kicker:
@@ -730,4 +742,15 @@ class Doc:
                 p.data['docx_text'](w)
             elif p.kind == 'custom' and p.data.get('docx_text'):
                 w.md(p.data['docx_text'])
+            if need_break and len(body) > n0:
+                from docx.text.paragraph import Paragraph
+                kids = list(body)
+                has_sect = kids[-1].tag.endswith('}sectPr')
+                new_el = kids[n0 - 1] if has_sect else kids[n0]
+                if new_el.tag.endswith('}p'):
+                    Paragraph(new_el, w.doc).paragraph_format.page_break_before = True
+                else:
+                    bp = w.doc.add_paragraph()
+                    bp.paragraph_format.page_break_before = True
+                    new_el.addprevious(bp._p)
         w.save(path)

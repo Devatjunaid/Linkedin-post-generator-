@@ -69,7 +69,7 @@ class DocxWriter:
             setattr(sec, m, Inches(0.7))
         sec.top_margin, sec.bottom_margin = Inches(0.6), Inches(0.6)
         st = self.doc.styles['Normal']
-        st.font.name = BODY_FONT; st.font.size = Pt(10.5)
+        st.font.name = BODY_FONT; st.font.size = Pt(10)
         st.element.rPr.rFonts.set(qn('w:eastAsia'), BODY_FONT)
         st.paragraph_format.space_after = Pt(4)
         for lvl, sz in ((1, 20), (2, 14), (3, 11.5)):
@@ -154,7 +154,7 @@ class DocxWriter:
     def lines(self, n=6):
         for _ in range(n):
             p = self.doc.add_paragraph(); p.paragraph_format.space_after = Pt(0)
-            p.paragraph_format.space_before = Pt(10)
+            p.paragraph_format.space_before = Pt(8)
             _para_bottom_border(p, self.line_c)
 
     def fields(self, pairs, cols=2):

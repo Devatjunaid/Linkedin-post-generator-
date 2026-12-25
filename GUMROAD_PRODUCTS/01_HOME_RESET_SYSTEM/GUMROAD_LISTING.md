@@ -33,7 +33,7 @@ Busy individuals, couples and families who want a tidy, organised home but do no
 4. Share chores fairly with a clear responsibility chart
 5. Never run out of essentials thanks to simple inventories and minimum levels
 6. Remember occasional jobs like filter changes and alarm tests
-7. Organise each room using a proven zone-based method
+7. Organise each room using a simple zone-based method
 8. Build momentum with a 30-day challenge of short, specific missions
 9. See how to fill every page with realistic completed examples
 10. Work on paper or digitally — PDF, Word and spreadsheet versions included
