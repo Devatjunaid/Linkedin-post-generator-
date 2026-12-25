@@ -726,6 +726,8 @@ class Doc:
                 w.para(p.sub)
                 w.lines(2)
                 w.para(p.data['line2'])
+            elif p.kind == 'custom' and callable(p.data.get('docx_text')):
+                p.data['docx_text'](w)
             elif p.kind == 'custom' and p.data.get('docx_text'):
                 w.md(p.data['docx_text'])
         w.save(path)

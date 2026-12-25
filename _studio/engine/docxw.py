@@ -225,3 +225,29 @@ class DocxWriter:
     def save(self, path):
         self.doc.core_properties.author = ''
         self.doc.save(path)
+
+
+def card_grid(w, cards, cols=2, width_in=3.4, height_in=2.15, title_color=None):
+    """Grid of editable cards. cards: list of (heading, [labels])."""
+    from docx.enum.table import WD_ROW_HEIGHT_RULE
+    rows = (len(cards) + cols - 1) // cols
+    t = w.doc.add_table(rows=rows, cols=cols)
+    t.autofit = False
+    t.alignment = WD_TABLE_ALIGNMENT.CENTER
+    _borders(t, 'A9B1BA', 6)
+    for i, (head, labels) in enumerate(cards):
+        cell = t.cell(i // cols, i % cols)
+        cell.width = Inches(width_in)
+        p = cell.paragraphs[0]
+        r = p.add_run(head.upper()); r.bold = True; r.font.size = Pt(9); r.font.color.rgb = _hex('#' + (title_color or w.accent))
+        for lab in labels:
+            q = cell.add_paragraph()
+            q.paragraph_format.space_after = Pt(1)
+            a = q.add_run(lab + ': '); a.font.size = Pt(7.5); a.bold = True
+            b = q.add_run('_' * max(4, 44 - len(lab))); b.font.size = Pt(7.5); b.font.color.rgb = _hex('#B0B0B0')
+    for row in t.rows:
+        row.height = Inches(height_in); row.height_rule = WD_ROW_HEIGHT_RULE.AT_LEAST
+    for col in t.columns:
+        for c in col.cells:
+            c.width = Inches(width_in)
+    return t
