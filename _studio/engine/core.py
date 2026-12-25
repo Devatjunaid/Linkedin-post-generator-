@@ -707,7 +707,8 @@ class Doc:
     def to_docx(self, path, size='letter', title=None, only=None, trim=(), nobreak=()):
         from .docxw import DocxWriter
         w = DocxWriter(self.theme, size)
-        w.title_page(title or self.name, self.product.get('title', ''), 'Editable version — type directly into the tables and fields, or print.')
+        if not getattr(self, 'docx_no_title', False):
+            w.title_page(title or self.name, self.product.get('title', ''), 'Editable version — type directly into the tables and fields, or print.')
         first = True
         for i, p in enumerate(self.pages):
             if p.kind not in ('page', 'cards', 'cert', 'custom') or not p.docx:
