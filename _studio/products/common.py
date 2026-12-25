@@ -53,3 +53,29 @@ def finish(P, readme_intro, readme_how, sales, compat=None, extra=None):
         print('  ', f['file'], f['pages'], 'pages', 'overflow:', f['overflow'][:6], 'clipped:', f['clipped'], f['clippedSamples'][:3])
     for x in P.qa['xlsx']:
         print('  ', x['file'], 'formulas', x['formulas'], 'errors', x['errors'][:5], 'checks', [(c['desc'], c['value'], c['ok']) for c in x['checks']])
+
+
+def individual_docx(P, doc, folder, attr='tid', desc='Template'):
+    """Export each page tagged with `attr` (an int id) as its own DOCX, US Letter and A4."""
+    import re as _re
+    from engine.pack import docx_fit
+    doc.docx_no_title = True
+    items = {}
+    for pg in doc.pages:
+        k = getattr(pg, attr, None)
+        if k is not None and k not in items:
+            items[k] = _re.sub(r'\*', '', pg.title or '')
+    n = 0
+    for size, tag in (('letter', 'US_LETTER'), ('a4', 'A4')):
+        sub = f'{folder}_{tag}'
+        os.makedirs(P.path('EDITABLE_FILES', sub), exist_ok=True)
+        for k, ttl in items.items():
+            name = f'{k:02d}_' + _re.sub(r'[^A-Za-z0-9]+', '_', ttl).strip('_') + '.docx'
+            blanks = docx_fit(doc, P.path('EDITABLE_FILES', f'{sub}/{name}'), size, lambda pg, k=k: getattr(pg, attr, None) == k)
+            if blanks:
+                P.qa.setdefault('docx_blank_pages', []).append((name, blanks))
+            P.add_file(f'EDITABLE_FILES/{sub}/{name}', f'{desc} {k:02d}: {ttl} — editable Word ({"US Letter" if size == "letter" else "A4"})')
+            n += 1
+    doc.docx_no_title = False
+    P.qa['notes'].append(f'{n} individual DOCX files in {folder}_*')
+    return n

@@ -212,7 +212,7 @@ class Previews:
 <div class="hd" style="font-size:60px;margin:18px 0 22px">{E(self.headline)}</div>
 <div style="font-size:22px;color:var(--muted);line-height:1.45">{E(' · '.join(self.stats[:2]))}</div></div>""", 1200, 1200)
         for n, (kick, head, sub, mock) in enumerate(self.xlsx_slides):
-            add(f'{7 + n:02d}_spreadsheet_{n + 1}', f"""
+            add(f'{7 + n:02d}_feature_{n + 1}', f"""
 <div style="position:absolute;inset:0;background:var(--soft)"></div>
 <div style="position:absolute;left:80px;top:0;bottom:0;width:430px;display:flex;flex-direction:column;justify-content:center">
 <div class="kick">{E(kick)}</div><div class="hd" style="font-size:54px;margin:18px 0 24px">{E(head)}</div>
