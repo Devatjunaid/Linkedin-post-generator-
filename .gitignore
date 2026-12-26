@@ -77,3 +77,4 @@ yarn-error.log
 # studio build cache
 _studio/build/
 __pycache__/
+DOWNLOADS/
