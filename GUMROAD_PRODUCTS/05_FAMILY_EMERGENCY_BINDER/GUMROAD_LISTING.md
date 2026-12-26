@@ -157,5 +157,9 @@ No — instant digital download.
 4. `PREVIEW_IMAGES/04_in_use.jpg` — lifestyle / in-use mockup
 5. `PREVIEW_IMAGES/05_bundle.jpg` — full bundle presentation
 6. `PREVIEW_IMAGES/06_thumbnail_square.jpg` — square thumbnail (1:1) for the Gumroad product card
+7. `PREVIEW_IMAGES/07_benefits.jpg` — 10 benefits at a glance
+8. `PREVIEW_IMAGES/08_feature_*.jpg` — feature close-ups (spreadsheet dashboard or key component), where included
+
+*The shop name in the preview logo ("The Planner Library") is a placeholder: change `BRAND` in `_studio/engine/preview.py` (or set the `SHOP_BRAND` environment variable) and rebuild to use your own.*
 
 *Copy is written to be accurate: no fabricated testimonials, statistics or guaranteed results. Edit freely to match your shop voice.*

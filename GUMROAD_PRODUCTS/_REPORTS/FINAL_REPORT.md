@@ -10,7 +10,8 @@
 - **1,914 pages of US Letter PDFs.** Every PDF also exists in A4. Fillable PDF versions are included for 23 products (P05 and P09–P30), including the two whose specs require one (P09, P27).
 - **722 editable Word (DOCX) files:** full documents plus individual templates.
 - **58 spreadsheets** (.xlsx): sample and blank versions, plus Google Sheets–ready copies for 8 products (P11, P13, P25–P30).
-- **200 preview images**, built from real product pages and licensed Pexels photos. No code-drawn placeholder images were used where a real photo was appropriate.
+- **230 preview images** (7–9 per product) in a packed, magazine-style layout. They combine licensed Pexels photos and real product pages with a shop logo and seal, cover lines, starburst badges, icon feature strips, file-format badges, page call-outs and a zoom loupe, plus a "10 benefits" slide. No code-drawn placeholder images were used where a real photo was appropriate. Icons are from the MIT-licensed Tabler icon set (licence in `_studio/engine/icons/`).
+- **Logo placeholder:** the shop name in the logo ("The Planner Library") is a placeholder. Change `BRAND` in `_studio/engine/preview.py`, or set the `SHOP_BRAND` environment variable, then rebuild to use your own name.
 - **30 Quick-Start / instruction guides, 30 READMEs and 30 Gumroad listings.** Each listing has a name, tagline, description, benefits, FAQ, price, alternative titles, Pinterest keywords, pin headlines, carousels, ads, hooks, cover text and upsells.
 - **No empty files:** checked across 1,295 files.
 
@@ -19,7 +20,7 @@
 - Blank versions were checked to calculate cleanly to zero or empty.
 - **Google Sheets:** a Google Sheets–ready copy (charts removed) is included where it was produced. Formulas use only functions Google Sheets supports, but they were not tested inside Google Sheets itself, and every README and listing says so.
 
-## Quality checks performed (every batch)
+## Quality checks performed (every batch, and again in a final full rebuild of all 30)
 - Automated overflow and clipped-text checks on every page in Letter and A4: 0 issues remain.
 - Visual page-by-page review of every product in contact sheets, plus high-resolution close-ups.
 - A Word blank-page and spill-over check: 0 remain.

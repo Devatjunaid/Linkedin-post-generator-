@@ -383,9 +383,9 @@ class Previews:
 <div class="strip" style="top:0"></div>
 <div class="mast" style="top:12px;color:#fff;border-bottom:1px solid rgba(255,255,255,.28)">{lockup(n)}<div class="mid">{edition}</div>
 <div class="rt">Printable &nbsp;·&nbsp; {'Fillable' if C['fillable'] else 'Digital'} &nbsp;·&nbsp; Editable<br><span style="opacity:.7">Instant digital download</span></div></div>
-<div style="position:absolute;left:64px;top:140px;width:860px;color:#fff;z-index:20">
+<div id="lcol" style="position:absolute;left:64px;top:140px;width:860px;color:#fff;z-index:20">
 <div class="pill" style="background:var(--accent2);color:#fff">{icon_svg(icons[0], 24, '#fff', 2)}{E(self.p.category)}</div>
-<div class="hd" style="font-size:{hsize}px;margin:24px 0 18px;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.3)">{E(hl)}</div>
+<div id="hl" class="hd" style="font-size:{hsize}px;margin:24px 0 18px;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.3)">{E(hl)}</div>
 <div style="width:150px;height:8px;background:var(--accent2);margin-bottom:22px"></div>
 <div style="font-size:25px;line-height:1.42;opacity:.92;max-width:800px">{E(self.sub)}</div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px 34px;margin-top:34px">{statlines(self.stats)}</div>
@@ -399,7 +399,9 @@ class Previews:
 <div class="band" style="height:150px">{feats}<div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end;flex:none"><div style="display:flex;gap:6px">{fbadges}</div>
 <div style="font:700 13px Inter;letter-spacing:.2em;color:var(--muted)">US LETTER + A4</div></div>
 <div class="bc">{barcode(n)}<small>PL-{n:04d}</small></div></div>
-<div style="position:absolute;left:990px;top:110px;z-index:36">{seal(n, icons[0], 150, style='position:relative')}</div>""")
+<div style="position:absolute;left:990px;top:110px;z-index:36">{seal(n, icons[0], 150, style='position:relative')}</div>
+<script>document.fonts.ready.then(()=>{{const c=document.getElementById('lcol'),h=document.getElementById('hl');let s=parseFloat(h.style.fontSize);
+while(c.getBoundingClientRect().bottom>912&&s>48){{s-=2;h.style.fontSize=s+'px';}}}});</script>""")
 
         # 02 what's included -------------------------------------------------------
         tiles = [(C['pages'], 'page main PDF', 'file-text'), (C['pdf'], 'PDF files', 'printer'), (C['docx'], 'editable Word files', 'pencil')]

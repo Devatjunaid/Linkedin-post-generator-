@@ -6,6 +6,7 @@
 | 2 | 11–20 | ✓ | ✓ | 10/10 | `QA_BATCH_2.md` |
 | 3 | 21–30 | ✓ | ✓ | 10/10 | `QA_BATCH_3.md` |
 | Master catalog | — | ✓ | ✓ | — | `../MASTER_CATALOG/README.md` |
+| Final overall QA + preview redesign | 01–30 | ✓ | ✓ | 30/30 | `FINAL_REPORT.md` |
 
 **Status: complete — 30 of 30 products finished. No unfinished products.**
 
