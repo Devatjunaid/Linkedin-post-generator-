@@ -7,7 +7,7 @@
 - **Master catalog:** `GUMROAD_PRODUCTS/MASTER_CATALOG/`.
 
 ## What was produced
-- **1,914 pages of US Letter PDFs.** Every PDF also exists in A4, and products with writing fields have fillable versions.
+- **1,914 pages of US Letter PDFs.** Every PDF also exists in A4. Fillable PDF versions are included for 23 products (P05 and P09–P30), including the two whose specs require one (P09, P27).
 - **722 editable Word (DOCX) files:** full documents plus individual templates.
 - **58 spreadsheets** (.xlsx): sample and blank versions, plus Google Sheets–ready copies for 8 products (P11, P13, P25–P30).
 - **200 preview images**, built from real product pages and licensed Pexels photos. No code-drawn placeholder images were used where a real photo was appropriate.
