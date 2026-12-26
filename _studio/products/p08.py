@@ -78,7 +78,7 @@ CARD_CSS = '''.ac{border-radius:20px;background:#fff;border:2px solid var(--c);h
 .ac-g ol{margin-left:18px}.ac-g li{margin-bottom:5px}.ac-g li::marker{color:var(--c);font-weight:800}
 .ac-l{font-size:7pt;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--c);margin-bottom:4px}
 .ac-side{display:flex;flex-direction:column;gap:8px}.ac-box{background:color-mix(in srgb,var(--c) 8%,white);border-radius:12px;padding:9px 11px;font-size:9.8pt}
-.ac-notes{flex:1;margin:0 0.22in 0.08in;min-height:0.3in;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 0.3in,var(--line) 0.3in,var(--line) calc(0.3in + 1px))}
+.ac-notes{flex:1;margin:0 0.22in 0.08in;min-height:0.3in;background-image:linear-gradient(to bottom,transparent calc(100% - 1px),var(--line) calc(100% - 1px));background-size:100% calc(0.3in + 1px)}
 .ac-safe{margin:0 0.22in;border-left:3px solid var(--c);background:#FFF6EE;padding:7px 10px;font-size:9.4pt;border-radius:0 8px 8px 0}.ac-safe b{color:#B5422B;font-size:7pt;letter-spacing:.12em;text-transform:uppercase;margin-right:6px}
 .bl-r{display:flex;gap:10px;align-items:flex-end;margin-bottom:10px;font-size:9.5pt}.bl-r b{color:var(--c);white-space:nowrap}.bl-r span{flex:1;border-bottom:1px solid var(--line);height:1.1em}
 .ac-f{display:flex;justify-content:space-between;padding:0.07in 0.22in 0.1in;font-size:8pt;color:var(--muted)}

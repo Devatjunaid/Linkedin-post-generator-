@@ -2,11 +2,11 @@ from products.common import *
 import datetime as dt
 from openpyxl.styles import Font
 
-CSS = '''.raw:has(.lj-pg){display:flex;flex-direction:column;min-height:0}.lj-pg{flex:1;min-height:0;border:1px solid var(--line);border-radius:10px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 0.32in,var(--line) 0.32in,var(--line) calc(0.32in + 1px));background-position:0 0.3in;padding:6px 12px;font-size:7pt;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+CSS = '''.raw:has(.lj-pg){display:flex;flex-direction:column;min-height:0}.lj-pg{flex:1;min-height:0;border:1px solid var(--line);border-radius:10px;padding:6px 12px;display:flex;flex-direction:column}.lj-pg>b{font-size:7pt;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}.lj-pg>i{flex:1;border-bottom:1px solid var(--line);min-height:0.2in}
 .lp{height:100%;border-radius:12px;border:1.3px solid var(--c);display:flex;flex-direction:column;overflow:hidden;background:#fff}
 .lp-h{background:var(--c);color:#fff;padding:6px 12px;display:flex;justify-content:space-between;font-size:6.8pt;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
 .lp-b{padding:10px 14px;font-family:var(--head);font-size:11.5pt;line-height:1.35;color:var(--ink)}
-.lp-l{flex:1;margin:0 14px 10px;border-top:1px dashed var(--line);background:repeating-linear-gradient(to bottom,transparent 0,transparent 0.26in,var(--line) 0.26in,var(--line) calc(0.26in + 1px))}
+.lp-l{flex:1;margin:0 14px 10px;border-top:1px dashed var(--line);background:linear-gradient(to bottom,transparent calc(100% - 1px),var(--line) calc(100% - 1px));background-size:100% calc(0.26in + 1px)}
 .vf{height:100%;border:1.3px dashed var(--line);border-radius:12px;display:flex;flex-direction:column;padding:10px 14px}
 .vf-h{display:flex;justify-content:space-between;font-size:6.8pt;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700}
 .vf-b{flex:1;display:flex;align-items:center;justify-content:center;color:#c9c3dc;font-family:var(--head);font-size:11pt}
@@ -161,7 +161,7 @@ def workbook():
         Table([('Sound / word', 1.3), ('What I find hard', 1.6), ('Practice method', 1.6), ('Before 1–5', 0.7), ('After 1–5', 0.8)], rows=12, rowh='0.52in'),
         Cols([Checklist(['Listen to a reliable audio source', 'Record and compare', 'Practise minimal pairs', 'Exaggerate mouth positions', 'Shadow native audio'], title='Methods', compact=True)], [Box('Notes from teacher / tutor / partner', [Lines(5)])]),
     ], 'Pronunciation')
-    wp = lambda k: [Fields(['Date', 'Prompt / topic', 'Word target', 'Time'], cols=2), Raw('<div class="lj-pg">Writing</div>', fill=True, docx_text=lambda w: [w.para('_' * 80) for _ in range(20)]),
+    wp = lambda k: [Fields(['Date', 'Prompt / topic', 'Word target', 'Time'], cols=2), Raw('<div class="lj-pg"><b>Writing</b>' + '<i></i>' * 20 + '</div>', fill=True, docx_text=lambda w: [w.para('_' * 80) for _ in range(20)]),
                     Fields(['Words used from my list', 'Checked by / corrected on'], cols=2)]
     tp('Writing practice pages', wp(1), 'Writing', more=[(f'Writing practice pages ({k})', wp(k)) for k in (2, 3, 4, 5)])
     tp('Self-introduction builder', [

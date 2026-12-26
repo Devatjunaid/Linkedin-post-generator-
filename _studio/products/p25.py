@@ -8,7 +8,7 @@ CARD_CSS = '''.rc{height:100%;border-radius:12px;border:1.3px solid var(--c);dis
 .rc-h{background:var(--c);color:#fff;padding:9px 16px;display:flex;justify-content:space-between;align-items:center;font-size:6.8pt;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
 .rc-t{padding:14px 16px 6px;font-family:var(--head);font-size:19pt;font-weight:600;color:var(--ink);line-height:1.2}
 .rc-b{padding:6px 16px;font-size:10.5pt;line-height:1.5;color:#333}.rc-b b{color:var(--c)}
-.rc-l{flex:1;margin:8px 16px 6px;font-size:6.8pt;letter-spacing:.14em;text-transform:uppercase;color:var(--c);font-weight:700;border-top:1px dashed var(--line);padding-top:6px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 0.3in,var(--line) 0.3in,var(--line) calc(0.3in + 1px));background-position:0 0.12in}
+.rc-l{flex:1;margin:8px 16px 6px;font-size:6.8pt;letter-spacing:.14em;text-transform:uppercase;color:var(--c);font-weight:700;border-top:1px dashed var(--line);padding-top:6px;background:linear-gradient(to bottom,transparent calc(100% - 1px),var(--line) calc(100% - 1px));background-size:100% calc(0.3in + 1px);background-position:0 0.12in}
 .rc-ex{margin:0 14px 14px;background:var(--soft);border-radius:8px;padding:10px 12px;font-size:9.6pt;line-height:1.4;color:#444}
 .fc{height:100%;border:1.3px dashed var(--line);border-radius:12px;display:flex;flex-direction:column;padding:10px 14px}
 .fc-h{display:flex;justify-content:space-between;font-size:6.8pt;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700}
@@ -180,7 +180,7 @@ def workbook():
         Fields(['Subject', 'Topic', 'Date'], cols=3),
         Raw('<div class="cn" style="display:grid;grid-template-columns:1.8in 1fr;grid-template-rows:1fr 1.5in;border:1px solid var(--line);border-radius:10px;overflow:hidden;min-height:0">'
             '<div style="border-right:1px solid var(--line);padding:8px 10px;font-size:7pt;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700">Cues & questions</div>'
-            '<div style="padding:8px 10px;font-size:7pt;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;background:repeating-linear-gradient(to bottom,transparent 0,transparent 0.3in,var(--line) 0.3in,var(--line) calc(0.3in + 1px));background-position:0 0.32in">Notes</div>'
+            '<div style="padding:8px 10px;font-size:7pt;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;background:linear-gradient(to bottom,transparent calc(100% - 1px),var(--line) calc(100% - 1px));background-size:100% calc(0.3in + 1px);background-position:0 0.32in">Notes</div>'
             '<div style="grid-column:1/3;border-top:1px solid var(--line);padding:8px 10px;font-size:7pt;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;background:var(--soft)">Summary (in my own words)</div></div>',
             fill=True, docx_text=lambda w: w.table(['Cues & questions', 'Notes'], [['', '']] * 12, widths=[1.8, 4.6])),
     ], 'Bonus')

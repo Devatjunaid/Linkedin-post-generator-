@@ -73,7 +73,7 @@ CARD_CSS = '''.ac{border-radius:20px;background:#fff;border:2px solid var(--c);h
 .chip b{color:var(--c);font-size:7pt;letter-spacing:.1em;text-transform:uppercase}.paws{color:var(--c);display:inline-flex;gap:1px}
 .ac-eq{padding:0.08in 0.22in 0;font-size:9.8pt}.ac-eq b{color:var(--c)}
 .ac-g{display:grid;grid-template-columns:1.55fr 1fr;gap:0.2in;padding:0.1in 0.22in;font-size:10.8pt;line-height:1.45}
-.ac-notes{flex:1;margin:0 0.22in 0.08in;min-height:0.3in;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 0.3in,var(--line) 0.3in,var(--line) calc(0.3in + 1px))}
+.ac-notes{flex:1;margin:0 0.22in 0.08in;min-height:0.3in;background-image:linear-gradient(to bottom,transparent calc(100% - 1px),var(--line) calc(100% - 1px));background-size:100% calc(0.3in + 1px)}
 .ac-g ol{margin-left:18px}.ac-g li{margin-bottom:5px}.ac-g li::marker{color:var(--c);font-weight:800}
 .ac-l{font-size:7pt;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--c);margin-bottom:4px}
 .ac-side{display:flex;flex-direction:column;gap:8px}.ac-box{background:color-mix(in srgb,var(--c) 8%,white);border-radius:12px;padding:8px 10px;font-size:9.8pt}

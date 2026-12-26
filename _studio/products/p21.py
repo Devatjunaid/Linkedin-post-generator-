@@ -22,7 +22,7 @@ CSS = '''.om{border:1px solid var(--line);border-radius:12px;padding:12px 16px;m
 .cc .g{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;font-size:8.6pt;line-height:1.45;flex:1}.cc ol{margin:0;padding-left:1.25em}.cc .lab{font-size:7pt;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--accent);margin-bottom:3px}
 .sb{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;flex:1}.raw:has(.sb){display:flex;flex-direction:column;flex:1;min-height:0}
 .sb .fr{border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;overflow:hidden}.sb .scr{flex:1.5;background:repeating-linear-gradient(45deg,#fff,#fff 6px,var(--soft) 6px,var(--soft) 12px);border-bottom:1px solid var(--line);position:relative}
-.sb .scr span{position:absolute;top:6px;left:8px;font-size:7pt;font-weight:800;color:var(--accent);letter-spacing:.12em}.sb .nt{flex:1;padding:6px 8px;font-size:7pt;color:var(--muted);background:repeating-linear-gradient(to bottom,transparent 0,transparent 0.24in,var(--line) 0.24in,var(--line) calc(0.24in + 1px));background-position:0 0.22in}
+.sb .scr span{position:absolute;top:6px;left:8px;font-size:7pt;font-weight:800;color:var(--accent);letter-spacing:.12em}.sb .nt{flex:1;padding:6px 8px;font-size:7pt;color:var(--muted);background:linear-gradient(to bottom,transparent calc(100% - 1px),var(--line) calc(100% - 1px));background-size:100% calc(0.24in + 1px);background-position:0 0.22in}
 '''
 TH = Theme(**{**T.__dict__, 'extra_css': CSS})
 NOTE = 'This kit helps you organise and present your UGC services professionally. It does not guarantee brand deals, bookings or earnings — results depend on your work, niche, outreach and market.'

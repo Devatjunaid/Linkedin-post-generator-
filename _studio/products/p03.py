@@ -78,7 +78,7 @@ LABEL_CSS = '''.lbgrid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-te
 .lb-room{font-family:var(--head);font-size:17pt;font-weight:700;letter-spacing:-.01em}.lb-no{font-size:9pt;letter-spacing:.12em}.lb-no b{font-size:18pt;font-family:var(--head);margin-left:4px}
 .lb-body{flex:1;padding:8px 12px;display:flex;flex-direction:column;gap:6px;font-size:8.6pt}
 .lb-l{font-size:7pt;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--c)}
-.lb-lines{flex:1;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 0.26in,#cfd5dc 0.26in,#cfd5dc calc(0.26in + 1px))}
+.lb-lines{flex:1;background-image:linear-gradient(to bottom,transparent calc(100% - 1px),#cfd5dc calc(100% - 1px));background-size:100% calc(0.26in + 1px)}
 .lb-row{display:flex;justify-content:space-between;align-items:center}.lb .cb{border-color:var(--c)}
 .sign{flex:1;border:3px solid var(--c);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(var(--c),var(--c)) top/100% 0.5in no-repeat,#fff}
 .sign-k{font-size:12pt;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);margin-bottom:0.2in}

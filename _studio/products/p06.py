@@ -45,7 +45,7 @@ CARD_CSS = '''.tc{border:2px solid var(--accent);border-radius:18px;padding:0.2i
 .tc-lv{background:var(--soft);color:var(--accent);font-weight:800;font-size:8pt;letter-spacing:.1em;text-transform:uppercase;padding:5px 10px;border-radius:20px}
 .tc-goal{font-size:9pt;margin-bottom:8px}.tc-goal b{color:var(--accent)}
 .tc-g{display:grid;grid-template-columns:1.6fr 1fr;gap:0.25in;font-size:10.6pt;line-height:1.45}
-.tc-notes{flex:1;margin-top:8px;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 0.3in,var(--line) 0.3in,var(--line) calc(0.3in + 1px));min-height:0.6in}
+.tc-notes{flex:1;margin-top:8px;background-image:linear-gradient(to bottom,transparent calc(100% - 1px),var(--line) calc(100% - 1px));background-size:100% calc(0.3in + 1px);min-height:0.6in}
 .tc-g ol{margin-left:18px}.tc-g li{margin-bottom:6px}.tc-g li::marker{color:var(--accent);font-weight:800}
 .tc-l{font-size:7.2pt;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--accent2);margin-bottom:4px}
 .tc-tip{background:var(--soft);border-radius:10px;padding:7px 9px;font-size:9.4pt}

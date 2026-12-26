@@ -7,13 +7,13 @@ CSS = '''.iq-q{border:1px solid var(--line);border-left:4px solid var(--c);borde
 .iq-g{display:grid;grid-template-columns:1.55in 1fr;gap:2px 10px;margin:5px 0 0 36px;font-size:8.3pt;line-height:1.38}
 .iq-g b{color:var(--muted);font-size:6.8pt;letter-spacing:.12em;text-transform:uppercase;font-weight:700;padding-top:1px}
 .raw:has(.iq-qs){display:flex;flex-direction:column;min-height:0}.iq-qs{flex:1;display:flex;flex-direction:column;min-height:0}.iq-qs .iq-q{flex:1;display:flex;flex-direction:column}
-.iq-ln{flex:1;margin:5px 0 0 36px;min-height:0.4in;background:repeating-linear-gradient(to bottom,transparent 0,transparent 0.2in,var(--line) 0.2in,var(--line) calc(0.2in + 1px))}
+.iq-ln{flex:1;margin:5px 0 0 36px;min-height:0.4in;background:linear-gradient(to bottom,transparent calc(100% - 1px),var(--line) calc(100% - 1px));background-size:100% calc(0.2in + 1px)}
 .iq-ex{display:flex;flex-direction:column;gap:7px}.iq-exh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--accent);padding-bottom:4px}
 .iq-exq{font-family:var(--head);font-size:13pt;font-weight:600}.iq-exp{font-size:7.5pt;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;font-weight:700;text-align:right;max-width:2.4in}
 .iq-exa{font-size:9.2pt;line-height:1.55;background:var(--soft);border-radius:10px;padding:10px 14px}
 .iq-exw{font-size:8.3pt;color:var(--muted)}.iq-exw b{color:var(--ink)}
 .raw:has(.iq-fill){display:flex;flex-direction:column;min-height:0}.iq-fill{flex:1;display:flex;flex-direction:column;gap:14px;min-height:0}
-.iq-fill .iq-ex{flex:1}.iq-mine{flex:1;min-height:0.6in;border-top:1px dashed var(--line);padding-top:4px;font-size:6.8pt;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;background:repeating-linear-gradient(to bottom,transparent 0,transparent 0.28in,var(--line) 0.28in,var(--line) calc(0.28in + 1px));background-position:0 0.14in}
+.iq-fill .iq-ex{flex:1}.iq-mine{flex:1;min-height:0.6in;border-top:1px dashed var(--line);padding-top:4px;font-size:6.8pt;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;background:linear-gradient(to bottom,transparent calc(100% - 1px),var(--line) calc(100% - 1px));background-size:100% calc(0.28in + 1px);background-position:0 0.14in}
 .iq-c{height:100%;border-radius:12px;border:1.3px solid var(--c);display:flex;flex-direction:column;overflow:hidden;background:#fff}
 .iq-ch{background:var(--c);color:#fff;padding:6px 12px;display:flex;justify-content:space-between;align-items:center}.iq-ch span:first-child{font-size:6.8pt;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
 .iq-ch span:last-child{font-family:var(--head);font-size:12pt;font-weight:600}

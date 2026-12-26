@@ -21,13 +21,13 @@ CSS = '''.wx-src{background:var(--soft);border-radius:12px;padding:12px 16px;mar
 .pc{height:100%;border-radius:14px;border:1.4px solid var(--c);display:flex;flex-direction:column;overflow:hidden;background:#fff}
 .pc-h{background:var(--c);color:#fff;padding:9px 14px;display:flex;justify-content:space-between;align-items:center}.pc-h .cat{font-size:7.5pt;letter-spacing:.18em;text-transform:uppercase;font-weight:700}
 .pc-h .no{font-family:var(--head);font-size:15pt;font-weight:600}
-.pc-b{padding:16px 18px 10px;font-family:var(--head);font-size:14.5pt;line-height:1.4;color:var(--ink)}.pc-l{flex:1;margin:0 18px;border-top:1px dashed var(--line);padding-top:6px;font-size:7pt;letter-spacing:.14em;text-transform:uppercase;color:var(--c);font-weight:700;background:repeating-linear-gradient(to bottom,transparent 0,transparent 0.3in,var(--line) 0.3in,var(--line) calc(0.3in + 1px));background-position:0 0.3in}
+.pc-b{padding:16px 18px 10px;font-family:var(--head);font-size:14.5pt;line-height:1.4;color:var(--ink)}.pc-l{flex:1;margin:0 18px;border-top:1px dashed var(--line);padding-top:6px;font-size:7pt;letter-spacing:.14em;text-transform:uppercase;color:var(--c);font-weight:700;background:linear-gradient(to bottom,transparent calc(100% - 1px),var(--line) calc(100% - 1px));background-size:100% calc(0.3in + 1px);background-position:0 0.3in}
 .pc-f{padding:0 16px 12px;font-size:7.6pt;color:var(--muted)}.pc-f div{border-bottom:1px solid var(--line);padding:9px 0 2px}
 .raw:has(.map){display:flex;flex-direction:column;min-height:0}
 .map{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr;gap:12px}
 .map .hub{border-radius:50%;aspect-ratio:1;align-self:center;justify-self:center;width:100%;max-width:2.1in;background:var(--soft);border:2px solid var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px}
 .map .hub b{font-family:var(--head);font-size:13pt;color:var(--accent)}.map .hub span{font-size:7.5pt;color:var(--muted);margin-top:4px}
-.map .sp{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff repeating-linear-gradient(to bottom,transparent 0,transparent 0.3in,var(--line) 0.3in,var(--line) calc(0.3in + 1px));background-position:0 0.32in}
+.map .sp{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff linear-gradient(to bottom,transparent calc(100% - 1px),var(--line) calc(100% - 1px));background-size:100% calc(0.3in + 1px);background-position:0 0.32in}
 .map .sp b{font-size:7pt;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);background:#fff;padding-right:4px}'''
 TH = Theme(**{**T.__dict__, 'extra_css': CSS})
 NOTE = 'These templates and prompts help you plan and create content. They do not guarantee views, followers, engagement or sales.'
