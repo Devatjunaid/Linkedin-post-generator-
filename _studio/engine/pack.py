@@ -148,6 +148,8 @@ class Product:
         return os.path.join(self.dir, sub, name)
 
     def setup(self):
+        if os.environ.get('PREVIEW_ONLY'):  # redesign previews only: keep the built product files
+            return
         if os.path.exists(self.dir):
             shutil.rmtree(self.dir)
         for s in SUB:
@@ -157,6 +159,8 @@ class Product:
         self.docs.append((doc, base, dict(desc=desc, docx=docx, docx_desc=docx_desc, fillable=fillable, instructions=instructions, docx_only=docx_only)))
 
     def render_docs(self):
+        if os.environ.get('PREVIEW_ONLY'):
+            return
         jobs = []
         tmp = os.path.join(BUILD, 'html', self.folder)
         os.makedirs(tmp, exist_ok=True)

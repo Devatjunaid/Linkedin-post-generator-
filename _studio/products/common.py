@@ -44,6 +44,9 @@ def quickstart(product, theme, intro, steps, files, sheet_steps=None, tips=None,
 
 
 def finish(P, readme_intro, readme_how, sales, compat=None, extra=None):
+    if os.environ.get('PREVIEW_ONLY'):
+        print('preview-only build done', P.folder)
+        return
     P.readme(readme_intro, readme_how, compat=compat, extra=extra)
     P.listing(sales)
     P.zip()
