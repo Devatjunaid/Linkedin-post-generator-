@@ -81,7 +81,7 @@ Excel 2016+ / Microsoft 365, tested in LibreOffice Calc. Google Sheets supports 
 - job application tracker
 - job hunt planner
 - job search spreadsheet
-- interview preparation
+- job hunt organizer
 - career planner
 - job search organizer
 - resume planning

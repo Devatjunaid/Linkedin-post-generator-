@@ -88,7 +88,7 @@ No — instant digital download.
 - freelance business forms
 - project brief template
 - welcome email template
-- small business templates
+- freelance onboarding checklist
 - client intake form
 - freelance designer templates
 
