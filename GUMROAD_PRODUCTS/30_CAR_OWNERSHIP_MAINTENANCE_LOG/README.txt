@@ -70,7 +70,7 @@ Editable files
 
 Spreadsheets
 
-- SPREADSHEETS/Vehicle_Log_CLEAN.xlsx — Vehicle log — clean workbook
+- SPREADSHEETS/Vehicle_Log_BLANK.xlsx — Vehicle log — blank (clean) workbook
 - SPREADSHEETS/Vehicle_Log_GOOGLE_SHEETS_READY.xlsx — Vehicle log — Google Sheets–ready copy (no charts)
 - SPREADSHEETS/Vehicle_Log_SAMPLE.xlsx — Vehicle log — sample data (fictional)
 
@@ -83,7 +83,7 @@ How to start
 
 1. Read the Quick-Start Guide.
 2. Print PDF/Car_Ownership_Log_*.pdf (or use the fillable PDF / Word logs).
-3. Enter your units and handbook intervals in SPREADSHEETS/Vehicle_Log_CLEAN.xlsx → Settings.
+3. Enter your units and handbook intervals in SPREADSHEETS/Vehicle_Log_BLANK.xlsx → Settings.
 
 Printing tips
 

@@ -42,7 +42,7 @@ def workbook():
     d.cover('The Resume *Achievement* Builder', 'Discover what you have really achieved — and write it so employers notice.', photo='rs2', style='split', kicker='Workbook', badge='18 worksheets')
     d.page('How to use this workbook', [
         Lead('Most resumes list duties. Strong resumes show results. This workbook guides you from gathering your history, to uncovering achievements, to writing clear, honest bullets and tailoring them for each job.'),
-        Steps([('Gather', 'Career history, employment details and skills (Worksheets 01–03).'), ('Discover', 'Achievement questions, projects and responsibilities vs achievements (04–06).'), ('Strengthen', 'Quantify, choose verbs and write bullets with proven frameworks (07–10).'),
+        Steps([('Gather', 'Career history, employment details and skills (Worksheets 01–03).'), ('Discover', 'Achievement questions, projects and responsibilities vs achievements (04–06).'), ('Strengthen', 'Quantify, choose verbs and write bullets with clear frameworks (07–10).'),
                ('Build', 'Summary, experience, skills, education and career gaps (11–15).'), ('Polish & tailor', 'Review checklist, job customisation and your achievement bank (16–18).')]),
         Callout(NOTE, 'Honesty first'),
         Box('What you\'ll need', [Checklist(['Your current resume (if you have one)', 'Old job descriptions, appraisals or feedback', 'Any reports, emails or awards that show results', 'One or two job adverts you\'re interested in', '60–90 minutes for the first session'], compact=True, cols=2)], tone='soft'),
@@ -146,7 +146,7 @@ def workbook():
     tp('Education section organizer', [
         Table([('Qualification (exact name)', 1.9), ('Institution', 1.5), ('Year', 0.6), ('Grade (optional)', 0.8), ('Relevant details', 1.2)], rows=0, rowh='0.5in', title='Formal education', data=[['', '', '', '', ''] for _ in range(5)]),
         Table([('Course / certification', 2.2), ('Provider', 1.6), ('Year', 0.6), ('Relevance', 1.6)], rows=0, rowh='0.45in', title='Courses, certifications & training', data=[['', '', '', ''] for _ in range(6)]),
-        Callout('List qualifications exactly as awarded. If a course is in progress, say so ("expected 2026"). Never list qualifications you have not completed as complete.', 'Accuracy'),
+        Callout('List qualifications exactly as awarded. If a course is in progress, say so ("expected" plus the year). Never list qualifications you have not completed as complete.', 'Accuracy'),
     ], 'Build')
     tp('Career gap explanation worksheet', [
         Prose('Gaps are common — caring, study, health, relocation, redundancy or travel. A short, honest explanation is usually best.'),
@@ -284,7 +284,7 @@ SALES = dict(
 
 *Honesty first: this workbook helps you present real experience clearly. It never asks you to invent qualifications, achievements or numbers. All examples are fictional.*""",
     customer='Job seekers, career changers, graduates and professionals updating their resume who struggle to describe their achievements.',
-    benefits=['Remember achievements you\'d forgotten', 'Turn duties into results', 'Quantify honestly', 'Choose accurate, strong verbs', 'Write bullets with a proven formula', 'Build a summary that fits the role',
+    benefits=['Remember achievements you\'d forgotten', 'Turn duties into results', 'Quantify honestly', 'Choose accurate, strong verbs', 'Write bullets with a clear formula', 'Build a summary that fits the role',
               'Explain career gaps calmly', 'Tailor your resume in minutes', 'Keep an achievement bank for the future', 'Start from clean resume layouts'],
     included=['Resume Achievement Builder workbook (PDF, Letter & A4 + fillable)', '18 worksheets as separate editable DOCX files', 'Sample Resume Layouts (PDF) — 3 layouts, 5 samples', 'Editable resume layouts (DOCX)', 'Quick-Start Guide'],
     how=['Gather your history and skills.', 'Discover achievements with guided questions.', 'Quantify and write bullets with the ACR formula.', 'Build each resume section.', 'Tailor for each job and save your best bullets.'],

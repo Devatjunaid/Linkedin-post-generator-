@@ -33,7 +33,7 @@ High school, college and university students — and adult learners — preparin
 ## 10 benefits
 1. See every deadline and exam in one place
 2. Know exactly what to revise each day
-3. Use proven revision techniques
+3. Use well-established revision techniques
 4. Never forget to review a topic
 5. Track study hours against a goal
 6. Spot weak topics early

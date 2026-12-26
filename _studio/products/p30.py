@@ -368,9 +368,9 @@ def build():
     P.add_doc(qs, 'Quick_Start_Guide', 'Quick-Start Guide', instructions=True)
     P.render_docs()
     individual_docx(P, lb, 'Templates', 'tid', 'Log')
-    samp, blank, gs = (P.path('SPREADSHEETS', f'Vehicle_Log_{t}.xlsx') for t in ('SAMPLE', 'CLEAN', 'GOOGLE_SHEETS_READY'))
+    samp, blank, gs = (P.path('SPREADSHEETS', f'Vehicle_Log_{t}.xlsx') for t in ('SAMPLE', 'BLANK', 'GOOGLE_SHEETS_READY'))
     spreadsheet(False, blank); spreadsheet(True, samp); spreadsheet(False, gs, charts=False)
-    for f, dsc in [('CLEAN', 'Vehicle log — clean workbook'), ('SAMPLE', 'Vehicle log — sample data (fictional)'), ('GOOGLE_SHEETS_READY', 'Vehicle log — Google Sheets–ready copy (no charts)')]:
+    for f, dsc in [('BLANK', 'Vehicle log — blank (clean) workbook'), ('SAMPLE', 'Vehicle log — sample data (fictional)'), ('GOOGLE_SHEETS_READY', 'Vehicle log — Google Sheets–ready copy (no charts)')]:
         P.add_file(f'SPREADSHEETS/Vehicle_Log_{f}.xlsx', dsc)
     cur = max(FUEL[-1][1], max(s[1] for s in SERV))
     total = sum(f[3] for f in FUEL) + sum(s[5] for s in SERV) + sum(e[3] for e in EXPS)
@@ -404,7 +404,7 @@ def build():
               ('Maintenance', 'E5', 41500 + 5000, 'Oil next due odometer'), ('Maintenance', 'D5', lambda v: str(v)[:10] == edate(SERV[0][0], 6).isoformat(), 'Oil next due date'),
               ('Monthly', 'E17', near(sum(f[3] for f in FUEL if f[0] >= edate(month_start, -11)) + sum(s[5] for s in SERV if s[0] >= edate(month_start, -11)) + sum(e[3] for e in EXPS if e[0] >= edate(month_start, -11))), '12-month total')]
     P.add_xlsx_test(test_xlsx(samp, checks))
-    P.add_xlsx_test(test_xlsx(blank, [('Dashboard', 'G5', 0, 'Clean total 0'), ('Maintenance', 'H5', 'NO RECORD', 'Clean: no record')]))
+    P.add_xlsx_test(test_xlsx(blank, [('Dashboard', 'G5', 0, 'Blank total 0'), ('Maintenance', 'H5', 'NO RECORD', 'Blank: no record')]))
     P.add_xlsx_test(test_xlsx(gs, [('Dashboard', 'G5', 0, 'Google copy total 0'), ('Dashboard', 'D8', 0, 'Google copy economy 0')]))
     pg = lb.find
     pv = Previews(P, T, ['cr1', 'cr3', 'cr8'], P.path('PDF', 'Car_Ownership_Log_US_LETTER.pdf'),
@@ -422,7 +422,7 @@ def build():
                                 xlsx_html(recalc(samp), 'Dashboard', max_rows=24, max_cols=8, start_row=4, title='Vehicle_Log.xlsx — Dashboard', col_w=[210, 100, 20, 210, 100, 20, 190, 90]))])
     pv.build()
     finish(P, 'A practical vehicle ownership record book: a 25-log printable logbook (Letter & A4 + fillable), editable Word logs and a formula-tested vehicle spreadsheet with fuel economy, cost per distance, service history and maintenance due tracking (sample, clean and Google Sheets–ready).',
-           '1. Read the Quick-Start Guide.\n2. Print `PDF/Car_Ownership_Log_*.pdf` (or use the fillable PDF / Word logs).\n3. Enter your units and handbook intervals in `SPREADSHEETS/Vehicle_Log_CLEAN.xlsx` → Settings.', SALES, compat=COMPAT, extra=NOTE)
+           '1. Read the Quick-Start Guide.\n2. Print `PDF/Car_Ownership_Log_*.pdf` (or use the fillable PDF / Word logs).\n3. Enter your units and handbook intervals in `SPREADSHEETS/Vehicle_Log_BLANK.xlsx` → Settings.', SALES, compat=COMPAT, extra=NOTE)
 
 
 if __name__ == '__main__':

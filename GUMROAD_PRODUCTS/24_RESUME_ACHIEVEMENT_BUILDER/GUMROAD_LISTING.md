@@ -31,7 +31,7 @@ Job seekers, career changers, graduates and professionals updating their resume 
 2. Turn duties into results
 3. Quantify honestly
 4. Choose accurate, strong verbs
-5. Write bullets with a proven formula
+5. Write bullets with a clear formula
 6. Build a summary that fits the role
 7. Explain career gaps calmly
 8. Tailor your resume in minutes

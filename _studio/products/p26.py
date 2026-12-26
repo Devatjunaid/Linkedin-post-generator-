@@ -64,7 +64,7 @@ def workbook():
             d.pages[-1].tid = n[0]
 
     d.page('How to practise each skill', [
-        Prose('Simple, proven ways to practise each skill on your own. Pick one or two per skill and use them consistently.'),
+        Prose('Simple, practical ways to practise each skill on your own. Pick one or two per skill and use them consistently.'),
         Table([('Skill', 1.2), ('Ways to practise', 3.3), ('Use these templates', 1.5)], rows=0, rowh='minmax(0.62in,auto)', first_col_bold=True,
               data=[['Vocabulary', 'Learn words in context; write your own example sentences; review on a schedule (1, 3, 7, 14, 30 days); group words by topic.', 'Vocabulary pages, review tracker, flashcards'],
                     ['Grammar', 'Notice a pattern in real texts; write the rule in your own words; make your own examples; check them with a reliable source.', 'Grammar log, sentence construction'],

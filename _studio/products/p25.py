@@ -490,7 +490,7 @@ SALES = dict(
 
 *Works for high school, college and university. Honest note: this system helps you organise and practise — it cannot guarantee grades.*""",
     customer='High school, college and university students — and adult learners — preparing for coursework and exams.',
-    benefits=['See every deadline and exam in one place', 'Know exactly what to revise each day', 'Use proven revision techniques', 'Never forget to review a topic', 'Track study hours against a goal', 'Spot weak topics early',
+    benefits=['See every deadline and exam in one place', 'Know exactly what to revise each day', 'Use well-established revision techniques', 'Never forget to review a topic', 'Track study hours against a goal', 'Spot weak topics early',
               'Learn from mock exam results', 'Reduce distractions', 'Arrive calm and prepared on exam day', 'Reuse it every term'],
     included=['Study & Revision workbook (PDF, Letter & A4 + fillable)', 'Revision Cards (PDF)', '30 templates (20 core + 10 bonus) as separate editable DOCX files', 'Study Tracker spreadsheet — blank, sample & Google Sheets–ready', 'Quick-Start Guide'],
     how=['Set up your profile and subjects.', 'Plan weeks, deadlines and exams.', 'Revise with techniques and spaced repetition.', 'Log sessions, practice and mocks.', 'Review progress and prepare for exam day.'],
